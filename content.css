@@ -263,7 +263,22 @@ ytm-compact-video-renderer:hover .ytopt-dislike { opacity: 1; }
   height: 3px;
   background: linear-gradient(90deg, #4285f4 0% 25%, #ea4335 25% 50%, #fbbc05 50% 75%, #34a853 75% 100%);
 }
-.ytopt-panel-title { font-weight: 500; color: #1f1f1f; font-size: 12.8px; }
+.ytopt-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 500;
+  color: #1f1f1f;
+  font-size: 12.8px;
+}
+.ytopt-panel-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
 .ytopt-panel-count { margin-left: auto; color: #747775; font-size: 11px; font-variant-numeric: tabular-nums; }
 .ytopt-panel-count b { color: #1f1f1f; }
 .ytopt-panel-fold {

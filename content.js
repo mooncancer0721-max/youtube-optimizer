@@ -1579,7 +1579,20 @@
     head.className = 'ytopt-panel-head';
     const titleSpan = document.createElement('span');
     titleSpan.className = 'ytopt-panel-title';
-    titleSpan.textContent = 'YT 优化';
+    let panelIconUrl = '';
+    try {
+      if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.getURL === 'function') {
+        panelIconUrl = chrome.runtime.getURL('icons/icon48.png');
+      }
+    } catch (_) {}
+    if (panelIconUrl) {
+      const iconImg = document.createElement('img');
+      iconImg.className = 'ytopt-panel-icon';
+      iconImg.src = panelIconUrl;
+      iconImg.alt = '';
+      titleSpan.appendChild(iconImg);
+    }
+    titleSpan.appendChild(document.createTextNode('YT 优化'));
     const countSpan = document.createElement('span');
     countSpan.className = 'ytopt-panel-count';
     const hiddenCountB = document.createElement('b');

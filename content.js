@@ -1592,7 +1592,9 @@
       iconImg.alt = '';
       titleSpan.appendChild(iconImg);
     }
-    titleSpan.appendChild(document.createTextNode('YT 优化'));
+    const titleText = document.createElement('span');
+    titleText.textContent = 'YT 优化';
+    titleSpan.appendChild(titleText);
     const countSpan = document.createElement('span');
     countSpan.className = 'ytopt-panel-count';
     const hiddenCountB = document.createElement('b');
@@ -1935,7 +1937,7 @@
       setTimeout(() => { if (rip.parentElement) rip.parentElement.removeChild(rip); }, 650);
     });
     try {
-      titleSpan.textContent = 'YT 优化 v' + chrome.runtime.getManifest().version;
+      titleText.textContent = 'YT 优化 v' + chrome.runtime.getManifest().version;
     } catch (e) { /* 忽略 */ }
     updatePanel();
   }

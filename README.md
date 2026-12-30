@@ -64,7 +64,7 @@ UI 采用与 **B站优化助手**、**B站8K HDR画质增强器** 统一的 **Go
 
 | 图标预览 | 设计语言与尺寸 |
 | :---: | --- |
-| <img src="icons/icon128.png" alt="YouTube 优化助手图标" width="72" /> | **Google Workspace 同源无边框四色折纸边框 + 谷歌蓝 `#1A73E8` 播放三角**：0% Google Play 味、0% Chrome 圆环味；纯白高对比内屏配合谷歌蓝居中三角，与 B站小电视眼睛及 8K HDR 蓝字形成完整家族感；导出 `16 / 48 / 128 px` 纯透明 RGBA |
+| <img src="icons/icon128.png" alt="YouTube 优化助手图标" width="72" /> | **Google Workspace 风格无边框四色折纸边框 + 谷歌蓝 `#1A73E8` 播放三角**：外框由 `#4285F4` / `#EA4335` / `#FBBC05` / `#34A853` 平直折纸条与压角折痕构成，纯白高对比内屏配合居中谷歌蓝播放三角，兼顾深浅色 Chrome 工具栏，导出 `16 / 48 / 128 px` 纯透明 RGBA |
 
 ---
 

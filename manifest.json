@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube 优化助手",
+  "version": "2.4.5",
+  "description": "YouTube 首页/推荐流优化 + 本地画质增强 + 免 Key 谷歌翻译（标题/简介/评论/自带字幕）+ LRCLIB 免费同步歌词 + 本机离线 Whisper 语音识别 + 可选 Gemini API 烤肉字幕。",
+  "author": "斧乃木余接",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "*://www.youtube.com/*",
+    "*://m.youtube.com/*",
+    "*://youtube.com/*",
+    "https://translate.googleapis.com/*",
+    "https://clients5.google.com/*",
+    "https://lrclib.net/*",
+    "http://127.0.0.1:8091/*",
+    "http://localhost:8091/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*",
+        "*://youtube.com/*"
+      ],
+      "js": [
+        "ml/interest-ml.js",
+        "ml/insight.js",
+        "dl/srnet.js",
+        "dl/dl-pass.js",
+        "enhancer.js",
+        "acg-corpus.js",
+        "subtitle-roast.js",
+        "page-translate.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "dl/weights/*"
+      ],
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*",
+        "*://youtube.com/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "YouTube 优化助手"
+  },
+  "options_page": "options.html"
+}

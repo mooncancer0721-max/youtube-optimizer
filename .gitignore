@@ -1,0 +1,10 @@
+dist/
+recovery/
+.ui-backup/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

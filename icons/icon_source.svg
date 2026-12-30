@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <defs>
+    <!-- Borderless Google Material 192dp Keyline Grid: Workspace 4-color folded frame + Google Blue Play -->
+    <mask id="yt-frame-mask">
+      <rect width="192" height="192" fill="black"/>
+      <rect x="14" y="38" width="164" height="116" rx="26" fill="white"/>
+      <rect x="32" y="56" width="128" height="80" rx="12" fill="black"/>
+    </mask>
+  </defs>
+
+  <!-- Pure white screen for maximum contrast on Light & Dark Chrome toolbars -->
+  <rect x="32" y="56" width="128" height="80" rx="12" fill="#FFFFFF"/>
+
+  <!-- Authentic Google TV / Workspace 4 flat paper strips + darkened corner overlap joints -->
+  <g mask="url(#yt-frame-mask)">
+    <rect x="14" y="38" width="164" height="20" fill="#EA4335"/>
+    <rect x="158" y="38" width="20" height="116" fill="#FBBC05"/>
+    <rect x="14" y="134" width="164" height="20" fill="#34A853"/>
+    <rect x="14" y="38" width="20" height="116" fill="#4285F4"/>
+    <!-- Folded overlap corner joints -->
+    <rect x="158" y="38" width="20" height="20" fill="#C5221F"/>
+    <rect x="158" y="134" width="20" height="20" fill="#188038"/>
+    <rect x="14" y="134" width="20" height="20" fill="#137333"/>
+    <rect x="14" y="38" width="20" height="20" fill="#1967D2"/>
+    <rect x="158" y="96" width="20" height="38" fill="#FBBC05"/>
+  </g>
+
+  <!-- Bold Google Blue (#1A73E8) Play triangle matching 8K HDR typography -->
+  <path d="M 74 68 Q 74 61 81 65 L 125 90.5 Q 132 96 125 101.5 L 81 127 Q 74 131 74 124 Z" fill="#1A73E8"/>
+</svg>

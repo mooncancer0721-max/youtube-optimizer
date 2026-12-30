@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="aurora" data-fx-motion="on">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube 优化助手</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<div class="pop-bg" aria-hidden="true">
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+</div>
+<div class="pop">
+
+  <header class="pop-head">
+    <img class="logo" src="icons/icon48.png" alt="">
+    <div class="titles">
+      <h1 id="pop-title">YouTube 优化助手</h1>
+      <p>本地过滤 · ML · 8K HDR <span class="ver" id="ver">v2.4.5</span></p>
+    </div>
+    <label class="switch" title="总开关">
+      <input type="checkbox" id="enabled">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <div class="live fx-beam" id="live">
+    <div class="live-top">
+      <span class="dot"></span>
+      <span class="live-t" id="live-text">过滤已启用 · 仅过滤</span>
+      <span class="pills"><i>ML</i><i>HDR</i><i>AI</i></span>
+    </div>
+    <div class="live-res">
+      <b id="render-res" class="msg">等待视频页</b>
+      <span class="src" id="source-wrap">预设 <b id="source-res">关闭</b></span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <b id="s-topics">0</b>
+      <span>不感兴趣词</span>
+    </div>
+    <div class="stat">
+      <b id="s-channels">0</b>
+      <span>屏蔽频道</span>
+    </div>
+    <div class="stat">
+      <b id="s-tags">0</b>
+      <span>兴趣语料</span>
+    </div>
+  </div>
+
+  <section class="quick">
+    <div class="q-head">快捷开关</div>
+    <label class="q-row">
+      <span>隐藏标题屏蔽词</span>
+      <input type="checkbox" id="q-hide-title">
+    </label>
+    <label class="q-row">
+      <span>隐藏中国大陆建政内容</span>
+      <input type="checkbox" id="q-hide-politics">
+    </label>
+    <label class="q-row">
+      <span>隐藏 Shorts</span>
+      <input type="checkbox" id="q-hide-shorts">
+    </label>
+    <label class="q-row">
+      <span>标记兴趣度</span>
+      <input type="checkbox" id="q-mark-interest">
+    </label>
+    <label class="q-row">
+      <span>8K HDR 画质增强</span>
+      <input type="checkbox" id="q-enh-enabled">
+    </label>
+    <label class="q-row">
+      <span>自动谷歌翻译（标题/评论/字幕）</span>
+      <input type="checkbox" id="q-tr-enabled">
+    </label>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><span>画质快速预设</span></div>
+    <div class="presets">
+      <button class="preset-card" data-preset="repair" type="button">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 19l8.5-8.5"/><path d="M13.6 5.2l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/></svg></span>
+        <span class="nm">修复</span>
+      </button>
+      <button class="preset-card" data-preset="ai" type="button">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="8" y="8" width="8" height="8" rx="2"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg></span>
+        <span class="nm">AI 超分</span>
+      </button>
+      <button class="preset-card" data-preset="hdr" type="button">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2"/></svg></span>
+        <span class="nm">HDR</span>
+      </button>
+      <button class="preset-card" data-preset="dolby" type="button">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 3.6l4.6 8.2M19.8 15.2H10.6M4.2 15.2L8.8 7"/></svg></span>
+        <span class="nm">杜比视界</span>
+      </button>
+      <button class="preset-card" data-preset="cinema" type="button">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7.2 6v12M16.8 6v12"/></svg></span>
+        <span class="nm">影院</span>
+      </button>
+      <button class="preset-card" data-preset="balanced" type="button">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/></svg></span>
+        <span class="nm">均衡</span>
+      </button>
+      <button class="preset-card" data-preset="extreme" type="button">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3.4c2.9 3.3 4.9 5.4 4.9 8.7a4.9 4.9 0 11-9.8 0c0-1.9.8-3.3 1.9-4.8.3 1.5 1 2.5 1.9 2.9.5-2.5.4-4.4 1.1-6.8z"/></svg></span>
+        <span class="nm">极致</span>
+      </button>
+      <button class="preset-card" data-preset="off" type="button">
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M6.4 6.4l11.2 11.2"/></svg></span>
+        <span class="nm">关闭</span>
+      </button>
+    </div>
+    <p class="hintline" id="hintline"><b>关闭</b> · 画质增强默认关闭，零 GPU 占用</p>
+  </section>
+
+  <section class="sec sub-sec">
+    <div class="sec-head"><span>AI 生肉烤肉</span><span class="sub-st" id="sub-status">视频页可用</span></div>
+    <div class="sub-actions">
+      <button class="preset-card sub-btn" id="sub-full-btn" type="button"><span class="nm">整片烤</span></button>
+      <button class="preset-card sub-btn" id="sub-live-btn" type="button"><span class="nm">实时同传</span></button>
+      <button class="preset-card sub-btn" id="sub-srt-btn" type="button"><span class="nm">导出 SRT</span></button>
+    </div>
+  </section>
+
+  <button class="main-btn fx-magnetic" id="open-options" type="button">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h14M5 16h14"/><circle cx="9" cy="8" r="2"/><circle cx="15" cy="16" r="2"/></svg>
+    打开完整设置
+  </button>
+
+  <footer class="foot">过滤 / ML / 画质本机运行 · AI 烤肉仅按需调自填 API</footer>
+</div>
+<script src="enhancer.js"></script>
+<script src="ui-fx.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

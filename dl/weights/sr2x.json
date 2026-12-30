@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "name": "sr2x",
+  "scale": 2,
+  "channels": 8,
+  "dtype": "float16",
+  "bytes": 3368,
+  "layers": [
+    {
+      "in": 3,
+      "out": 8,
+      "k": 3,
+      "relu": true,
+      "w": [
+        27,
+        2
+      ],
+      "b": [
+        2,
+        1
+      ],
+      "wOffset": 0,
+      "wBytes": 432,
+      "bOffset": 432,
+      "bBytes": 16
+    },
+    {
+      "in": 8,
+      "out": 8,
+      "k": 3,
+      "relu": true,
+      "w": [
+        72,
+        2
+      ],
+      "b": [
+        2,
+        1
+      ],
+      "wOffset": 448,
+      "wBytes": 1152,
+      "bOffset": 1600,
+      "bBytes": 16
+    },
+    {
+      "in": 8,
+      "out": 8,
+      "k": 3,
+      "relu": true,
+      "w": [
+        72,
+        2
+      ],
+      "b": [
+        2,
+        1
+      ],
+      "wOffset": 1616,
+      "wBytes": 1152,
+      "bOffset": 2768,
+      "bBytes": 16
+    },
+    {
+      "in": 8,
+      "out": 3,
+      "k": 3,
+      "relu": false,
+      "w": [
+        72,
+        1
+      ],
+      "b": [
+        1,
+        1
+      ],
+      "wOffset": 2784,
+      "wBytes": 576,
+      "bOffset": 3360,
+      "bBytes": 8
+    }
+  ],
+  "trainedOn": "DIV2K_train_HR (780 imgs)",
+  "psnr": {
+    "sr": 30.73,
+    "bicubic": 28.96
+  },
+  "note": "残差网络：输出 = bicubic(x) + conv 结果，只有 3x3 卷积 + ReLU"
+}

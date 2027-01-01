@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "YouTube 优化助手",
+    "description": "Extension display name"
+  },
+  "extDescription": {
+    "message": "YouTube 首页/推荐流优化 + 本地画质增强 + 免 Key 谷歌翻译（标题/简介/评论/自带字幕）+ LRCLIB 免费同步歌词 + 本机离线 Whisper 语音识别 + 可选 Gemini API 烤肉字幕。",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "YouTube 优化助手",
+    "description": "Toolbar button tooltip title"
+  }
+}

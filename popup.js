@@ -1,9 +1,29 @@
-// YouTube 优化助手 v2.1.0 - 弹窗逻辑
+// YouTube 优化助手 v2.5.0 - 弹窗逻辑
 (async function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
   const Fx = window.YtUiFx || null;
+  const I18N = window.XI18N || globalThis.XI18N || null;
+
+  function _t(key, params, fallback) {
+    if (I18N && typeof I18N.t === 'function') return I18N.t(key, params);
+    let s = fallback != null ? String(fallback) : key;
+    if (params && typeof params === 'object') {
+      s = s.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(params, k) && params[k] != null ? String(params[k]) : m));
+    }
+    return s;
+  }
+
+  if (I18N && typeof I18N.init === 'function') {
+    await I18N.init();
+  }
+  if (I18N && typeof I18N.applyDom === 'function') {
+    I18N.applyDom(document);
+  }
+  if (I18N && typeof I18N.bindLangSelect === 'function' && $('ui-lang')) {
+    I18N.bindLangSelect($('ui-lang'));
+  }
 
   if (Fx) {
     Fx.applySavedPrefs();
@@ -15,16 +35,21 @@
     if (titleEl) Fx.scrambleText(titleEl, titleEl.textContent, { stepMs: 42 });
   }
 
-  const PRESET_INFO = {
-    off:      ['关闭', '画质增强默认关闭，零 GPU 占用'],
-    repair:   ['修复', '中性色彩，专治低码率去块、降噪与轻锐化'],
-    ai:       ['AI 超分', '本地卷积网络残差超分降噪，默认隔帧省算力'],
-    hdr:      ['HDR', 'ACES 色调映射 + PQ 动态曝光'],
-    dolby:    ['杜比视界', '真 ST.2084 PQ 管线，逐场景跟峰值'],
-    cinema:   ['影院', '柔和对比与电影感自然饱和度'],
-    balanced: ['均衡', '画质与性能均衡，适合日常观看'],
-    extreme:  ['极致', '2.5× 渲染倍率，需要高性能独显']
+  const PRESET_KEYS = {
+    off:      ['preset.off.name', 'preset.off.desc'],
+    repair:   ['preset.repair.name', 'preset.repair.desc'],
+    ai:       ['preset.ai.name', 'preset.ai.desc'],
+    hdr:      ['preset.hdr.name', 'preset.hdr.desc'],
+    dolby:    ['preset.dolby.name', 'preset.dolby.desc'],
+    cinema:   ['preset.cinema.name', 'preset.cinema.desc'],
+    balanced: ['preset.balanced.name', 'preset.balanced.desc'],
+    extreme:  ['preset.extreme.name', 'preset.extreme.desc']
   };
+
+  function presetMeta(key) {
+    const pair = PRESET_KEYS[key] || PRESET_KEYS.off;
+    return [_t(pair[0]), _t(pair[1])];
+  }
 
   const man = chrome.runtime.getManifest();
   if ($('ver')) $('ver').textContent = 'v' + man.version;
@@ -57,21 +82,28 @@
     document.querySelectorAll('.preset-card').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.preset === activePreset);
     });
-    const meta = PRESET_INFO[activePreset] || PRESET_INFO.off;
-    $('hintline').innerHTML = '<b>' + meta[0] + '</b> · ' + meta[1];
+    const meta = presetMeta(activePreset);
+    const hintEl = $('hintline');
+    if (hintEl) {
+      hintEl.textContent = '';
+      const bEl = document.createElement('b');
+      bEl.textContent = meta[0];
+      hintEl.appendChild(bEl);
+      hintEl.appendChild(document.createTextNode(' · ' + meta[1]));
+    }
     $('source-res').textContent = meta[0];
 
     const live = $('live');
     const liveText = $('live-text');
     if (!settings.enabled) {
       live.classList.add('off');
-      liveText.textContent = '已停用';
+      liveText.textContent = _t('popup.live.disabled');
     } else if (enh.enabled) {
       live.classList.remove('off');
-      liveText.textContent = '过滤已启用 · 画质增强中';
+      liveText.textContent = _t('popup.live.enhancing');
     } else {
       live.classList.remove('off');
-      liveText.textContent = '过滤已启用 · 仅过滤';
+      liveText.textContent = _t('popup.live.filterOnly');
     }
   }
 
@@ -80,21 +112,25 @@
     const st = await chrome.runtime.sendMessage({ type: 'getActiveTabStatus' }).catch(() => null);
     if (!st || !st.ok) {
       resEl.className = 'msg';
-      resEl.textContent = settings.enhancer && settings.enhancer.enabled ? '打开视频页自动生效' : '等待视频页';
+      resEl.textContent = settings.enhancer && settings.enhancer.enabled
+        ? _t('popup.live.autoOnWatch')
+        : _t('popup.live.waitWatch');
       return;
     }
     if (st.drmBlocked) {
       resEl.className = 'msg';
-      resEl.textContent = 'DRM 保护已自动停用';
+      resEl.textContent = _t('popup.live.drmBlocked');
     } else if (st.active && st.canvasWidth > 0) {
       resEl.className = '';
       resEl.textContent = st.canvasWidth + '×' + st.canvasHeight;
     } else if (st.onWatchPage) {
       resEl.className = 'msg';
-      resEl.textContent = settings.enhancer && settings.enhancer.enabled ? '画质待就绪' : '视频页 · 未开增强';
+      resEl.textContent = settings.enhancer && settings.enhancer.enabled
+        ? _t('popup.live.pendingReady')
+        : _t('popup.live.watchNoEnh');
     } else {
       resEl.className = 'msg';
-      resEl.textContent = '当前非视频页';
+      resEl.textContent = _t('popup.live.notWatch');
     }
   }
 
@@ -105,7 +141,7 @@
   }
 
   async function applyPreset(presetName) {
-    const key = PRESET_INFO[presetName] ? presetName : 'off';
+    const key = PRESET_KEYS[presetName] ? presetName : 'off';
     const enabled = key !== 'off';
     const baseParams = (Enhancer && Enhancer.PARAM_DEFAULTS) ? Enhancer.PARAM_DEFAULTS : {};
     const presetParams = (Enhancer && Enhancer.PRESETS && Enhancer.PRESETS[key]) ? Enhancer.PRESETS[key] : {};
@@ -155,28 +191,30 @@
     const liveBtn = $('sub-live-btn');
     const st = await chrome.runtime.sendMessage({ type: 'subtitleActionToTab', action: 'getSubtitleStatus' }).catch(() => null);
     if (!st || !st.ok) {
-      if (stEl) stEl.textContent = '打开视频页可用';
+      if (stEl) stEl.textContent = _t('popup.sub.openWatch');
       return;
     }
     if (fullBtn) {
       fullBtn.classList.toggle('active', st.mode === 'full');
       const nm = fullBtn.querySelector('.nm');
-      if (nm) nm.textContent = st.mode === 'full' ? '停止整片' : '整片烤';
+      if (nm) nm.textContent = st.mode === 'full' ? _t('popup.sub.stopFull') : _t('popup.sub.full');
     }
     if (liveBtn) {
       liveBtn.classList.toggle('active', st.mode === 'live');
       const nm = liveBtn.querySelector('.nm');
-      if (nm) nm.textContent = st.mode === 'live' ? '停同传' : '实时同传';
+      if (nm) nm.textContent = st.mode === 'live' ? _t('popup.sub.stopLive') : _t('popup.sub.live');
     }
     if (stEl) {
       if (st.progressText) stEl.textContent = st.progressText;
-      else if (!st.onWatchPage) stEl.textContent = '非视频页';
+      else if (!st.onWatchPage) stEl.textContent = _t('popup.sub.notWatch');
       else if (st.cueCount > 0) {
-        const srcLbl = st.source === 'lrc' ? '歌词 ' : (st.source === 'yt-cc' ? '自带字幕 ' : (st.source === 'local-asr' ? '本机识别 ' : (st.cached ? '缓存 ' : '')));
-        stEl.textContent = srcLbl + st.cueCount + ' 条';
-      } else if (st.engine === 'local') stEl.textContent = '免 Key · 歌词/本机就绪';
-      else if (!st.hasApiKey) stEl.textContent = '可搜歌词 / 开启本机离线';
-      else stEl.textContent = '待烤肉';
+        const srcLbl = st.source === 'lrc' ? _t('popup.sub.srcLrc')
+          : (st.source === 'yt-cc' ? _t('popup.sub.srcCc')
+            : (st.source === 'local-asr' ? _t('popup.sub.srcLocal') : (st.cached ? _t('popup.sub.srcCached') : '')));
+        stEl.textContent = _t('popup.sub.cues', { src: srcLbl, count: st.cueCount });
+      } else if (st.engine === 'local') stEl.textContent = _t('popup.sub.localReady');
+      else if (!st.hasApiKey) stEl.textContent = _t('popup.sub.noKeyHint');
+      else stEl.textContent = _t('popup.sub.idle');
     }
   }
 
@@ -199,6 +237,15 @@
   }
   if ($('sub-srt-btn')) {
     $('sub-srt-btn').addEventListener('click', () => runSubAction('exportSrt'));
+  }
+
+  if (I18N && typeof I18N.onChange === 'function') {
+    I18N.onChange(() => {
+      I18N.applyDom(document);
+      renderCounts();
+      refreshTabStatus();
+      refreshSubtitleStatus();
+    });
   }
 
   renderCounts();

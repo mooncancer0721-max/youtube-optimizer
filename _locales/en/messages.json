@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "YouTube Optimizer",
+    "description": "Extension display name"
+  },
+  "extDescription": {
+    "message": "Local YouTube feed filtering & ML clustering + WebGL 8K HDR enhancer + key-free Google Translate (titles/descriptions/comments/CC) + LRCLIB synced lyrics + local Whisper ASR + optional Gemini AI subtitles.",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "YouTube Optimizer",
+    "description": "Toolbar button tooltip title"
+  }
+}

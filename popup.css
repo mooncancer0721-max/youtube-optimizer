@@ -436,6 +436,35 @@ body {
 }
 :root[data-theme="neumorph"] .q-row input[type="checkbox"]:checked::after { background-color: #062e6f; }
 
+.q-lang-row { cursor: default; }
+.lang-select {
+  flex: 0 0 auto;
+  max-width: 152px;
+  height: 28px;
+  padding: 0 24px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--g-outline-btn);
+  background-color: var(--g-surface);
+  color: var(--g-ink);
+  font: inherit;
+  font-size: 11.4px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.75L6 6.25l4.5-4.5' stroke='%23444746' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  transition: border-color 0.15s var(--g-ease), background-color 0.15s var(--g-ease);
+}
+:root[data-theme="neumorph"] .lang-select {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.75L6 6.25l4.5-4.5' stroke='%23c4c7c5' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.lang-select:focus { border-color: var(--g-blue); box-shadow: 0 0 0 1px var(--g-blue); }
+.lang-select option { background: #ffffff; color: #1f1f1f; }
+:root[data-theme="neumorph"] .lang-select option { background: #1e1f20; color: #e3e3e3; }
+
 /* 画质预设 & 烤肉操作 */
 .sec { margin-bottom: 10px; }
 .sec-head { margin: 0 3px 6px; font-size: 11px; font-weight: 500; color: var(--g-ink-2); }

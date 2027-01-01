@@ -393,6 +393,31 @@ body {
 .fx-pill:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .fx-pill.is-off { opacity: 0.68; }
 
+.tb-tools .lang-select {
+  height: 36px;
+  padding: 0 32px 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background-color: var(--btn-bg);
+  color: var(--text);
+  box-shadow: var(--elev-1);
+  font: inherit;
+  font-size: 12.2px;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: var(--select-arrow);
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  transition: background-color 0.16s var(--g-ease), border-color 0.16s var(--g-ease);
+}
+.tb-tools .lang-select:hover { border-color: var(--red); }
+.tb-tools .lang-select:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.tb-tools .lang-select option { background: #ffffff; color: #1f1f1f; }
+:root[data-theme="neumorph"] .tb-tools .lang-select option { background: #1e1f20; color: #e3e3e3; }
+
 /* Google #E9EEF6 胶囊搜索栏 */
 .search {
   display: flex;

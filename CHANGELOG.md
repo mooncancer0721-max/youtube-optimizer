@@ -2,6 +2,17 @@
 
 > 版本号规则：小更新末尾 +1、中更新第二位 +1、大更新首位 +1，满十进位。
 
+## v2.5.0（中更新）
+
+### 新功能
+
+- **三语界面实时切换（简体中文 / English / 日本語）**（`i18n.js`、`_locales/{zh_CN,en,ja}/messages.json`、`manifest.json`、`popup.*`、`options.*`、`options-ui.js`、`content.*`、`enhancer.js`、`subtitle-roast.js`）：
+  - 新增纯 IIFE、零 `.innerHTML` 的共享多语言库 `i18n.js`（暴露 `globalThis.XI18N`），支持 `auto`（跟随浏览器语言）/`zh-CN`/`en`/`ja`，持久化至 `chrome.storage.local` 的 `uiLang` 键并通过 `chrome.storage.onChanged` 跨弹窗/设置页/YouTube 标签页实时同步；
+  - 新增 Chrome MV3 `_locales/{zh_CN,en,ja}/messages.json`，`manifest.json` 配置 `default_locale: "zh_CN"` 与 `__MSG_extName__` / `__MSG_extDescription__` / `__MSG_actionTitle__`，并将 `i18n.js` 置于 `content_scripts[0].js` 首位；
+  - 弹窗（`popup.html`）与设置页顶栏（`options.html`）新增语言下拉选择器（`#ui-lang`），YouTube 页内悬浮小窗新增 `中 / EN / 日` 分段切换按钮；
+  - 同步移除 `popup.js` 与 `options.js` 中全部 `.innerHTML` 渲染，统一改用 TrustedHTML 安全的原生 DOM API；
+  - 新增 `tests/i18n-test.js` 10 项国际化契约测试，覆盖键名一致性、占位符一致、回退逻辑、HTML/JS 引用校验、`_locales` 校验与零 `.innerHTML` 约束。
+
 ## v2.4.5（小更新）
 
 ### 新功能

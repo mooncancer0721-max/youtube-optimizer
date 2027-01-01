@@ -389,8 +389,50 @@ ytm-compact-video-renderer:hover .ytopt-dislike { opacity: 1; }
   overflow: hidden;
   word-break: break-all;
 }
+.ytopt-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 7px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(31, 31, 31, 0.07);
+}
+.ytopt-lang-row > span {
+  font-size: 11px;
+  color: #444746;
+  font-weight: 500;
+}
+.xi18n-lang-pills.ytopt-lang-pills {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  min-width: 96px;
+}
+.ytopt-lang-pills .xi18n-lang-pill {
+  padding: 2px 6px;
+  border-radius: 7px;
+  border: 1px solid #c4c7c5;
+  background: rgba(255, 255, 255, 0.84);
+  color: #444746;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.ytopt-lang-pills .xi18n-lang-pill:hover {
+  background: rgba(11, 87, 208, 0.08);
+  color: #0b57d0;
+  border-color: rgba(11, 87, 208, 0.42);
+}
+.ytopt-lang-pills .xi18n-lang-pill.active {
+  background: #0b57d0;
+  border-color: #0b57d0;
+  color: #fff;
+}
 .ytopt-panel.ytopt-paused { border-color: rgba(143, 78, 0, 0.45); }
-.ytopt-panel.ytopt-paused .ytopt-panel-count::after { content: ' · 暂停'; color: #8f4e00; }
+.ytopt-panel.ytopt-paused .ytopt-panel-count::after { content: attr(data-paused-label); color: #8f4e00; }
 
 /* 提示条（Google 浅色毛玻璃 Snackbar） */
 .ytopt-toast {

@@ -327,6 +327,7 @@
     mode: 'idle', // 'idle' | 'full' | 'live'
     cached: false,
     progressText: '',
+    statusSpec: null,
     error: '',
     runToken: 0,
     video: null,
@@ -345,6 +346,20 @@
     pendingAutoPlayHandler: null,
     pendingAutoPlayVideo: null
   };
+
+  function _t(key, params, fallback) {
+    const i18n = (typeof globalThis !== 'undefined' && globalThis.XI18N)
+      ? globalThis.XI18N
+      : ((typeof self !== 'undefined' && self.XI18N)
+        ? self.XI18N
+        : ((typeof window !== 'undefined' && window.XI18N) ? window.XI18N : null));
+    if (i18n && typeof i18n.t === 'function') return i18n.t(key, params);
+    let s = fallback != null ? String(fallback) : key;
+    if (params && typeof params === 'object') {
+      s = s.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(params, k) && params[k] != null ? String(params[k]) : m));
+    }
+    return s;
+  }
 
   function isWatchPage() {
     try {
@@ -402,13 +417,33 @@
     }
   }
 
+  function applyStatusElement() {
+    if (!STATE.statusEl) return;
+    const show = !!(STATE.progressText && (STATE.mode !== 'idle' || STATE.error));
+    STATE.statusEl.textContent = show ? STATE.progressText : '';
+    STATE.statusEl.style.display = show ? 'inline-block' : 'none';
+  }
+
   function setStatus(text, err) {
+    STATE.statusSpec = null;
     STATE.progressText = String(text || '');
     if (err !== undefined) STATE.error = String(err || '');
-    if (STATE.statusEl) {
-      const show = !!(STATE.progressText && (STATE.mode !== 'idle' || STATE.error));
-      STATE.statusEl.textContent = show ? STATE.progressText : '';
-      STATE.statusEl.style.display = show ? 'inline-block' : 'none';
+    applyStatusElement();
+    notifyStatus();
+  }
+
+  function setStatusKey(key, params, err) {
+    STATE.statusSpec = key ? { key, params: params || null } : null;
+    STATE.progressText = key ? _t(key, params) : '';
+    if (err !== undefined) STATE.error = String(err || '');
+    applyStatusElement();
+    notifyStatus();
+  }
+
+  function refreshLocale() {
+    if (STATE.statusSpec && STATE.statusSpec.key) {
+      STATE.progressText = _t(STATE.statusSpec.key, STATE.statusSpec.params);
+      applyStatusElement();
     }
     notifyStatus();
   }
@@ -593,7 +628,7 @@
       STATE.error = '';
       STATE.lastRenderKey = '';
       mountOverlay(findVideo());
-      setStatus('缓存 ' + STATE.cues.length + ' 条', '');
+      setStatusKey('sub.status.cached', { count: STATE.cues.length }, '');
       return true;
     }
     return false;
@@ -634,7 +669,8 @@
     stopLiveResources();
     STATE.mode = 'idle';
     if (!silent && wasRunning) {
-      setStatus(STATE.cues.length ? ('已停止 · ' + STATE.cues.length + ' 条') : '', '');
+      if (STATE.cues.length) setStatusKey('sub.status.stopped', { count: STATE.cues.length }, '');
+      else setStatus('', '');
     } else {
       notifyStatus();
     }
@@ -740,8 +776,8 @@
       STATE.lastRenderKey = '';
     }
     mountOverlay(video);
-    setStatus('本机 Whisper 识别中…', '');
-    toast('已发起免 Key 本机离线 Whisper 识别…');
+    setStatusKey('sub.status.localRunning', null, '');
+    toast(_t('sub.toast.localStarted', null, '已发起免 Key 本机离线 Whisper 识别…'));
 
     const startResp = await sendMsg({
       type: 'asrStartJob',
@@ -755,12 +791,12 @@
 
     if (!startResp || !startResp.ok) {
       if (startResp && (startResp.status === 404 || startResp.status === 405)) {
-        toast('该本机服务仅支持实时切片，已切换免 Key 离线同传');
+        toast(_t('sub.toast.localLiveFallback', null, '该本机服务仅支持实时切片，已切换免 Key 离线同传'));
         return startLiveRoast();
       }
       STATE.mode = 'idle';
-      const msg = '本机 Whisper 未启动（' + endpoint + '），请运行 tools/local-whisper-server.py 或填写 Gemini Key';
-      setStatus('本机 Whisper 未连接', 'local-asr-offline');
+      const msg = _t('sub.toast.localOfflineHint', { endpoint }, '本机 Whisper 未启动（' + endpoint + '），请运行 tools/local-whisper-server.py 或填写 Gemini Key');
+      setStatusKey('sub.status.localOffline', null, 'local-asr-offline');
       toast(msg);
       return { ok: false, error: 'local-asr-offline' };
     }
@@ -778,8 +814,8 @@
         const poll = await sendMsg({ type: 'asrPollJob', endpoint, jobId });
         if (!poll || !poll.ok) {
           STATE.mode = 'idle';
-          setStatus('本机识别中断', 'poll-failed');
-          toast('本机 Whisper 任务轮询失败');
+          setStatusKey('sub.status.localPollFail', null, 'poll-failed');
+          toast(_t('sub.toast.localPollFail', null, '本机 Whisper 任务轮询失败'));
           return { ok: false, error: 'poll-failed' };
         }
         const pd = poll.data || {};
@@ -787,11 +823,11 @@
         if (pd.progress_text || pd.message) {
           setStatus(String(pd.progress_text || pd.message).slice(0, 32), '');
         } else if (st === 'downloading') {
-          setStatus('下载音轨中…', '');
+          setStatusKey('sub.status.downloading', null, '');
         } else if (st === 'separating') {
-          setStatus('GPU 人声分离中…', '');
+          setStatusKey('sub.status.separating', null, '');
         } else if (st === 'transcribing') {
-          setStatus('本机 Whisper 识别中…', '');
+          setStatusKey('sub.status.localRunning', null, '');
         }
         if (st === 'done' || st === 'completed' || st === 'success' || (Array.isArray(poll.cues) && poll.cues.length && !['running', 'queued', 'pending', 'processing', 'downloading', 'separating', 'transcribing'].includes(st))) {
           rawCues = Array.isArray(poll.cues) ? poll.cues : [];
@@ -801,31 +837,31 @@
         if (st === 'error' || st === 'failed') {
           const errStr = String(pd.error || 'failed');
           if (STATE.cfg.autoFallbackLive !== false && /download\(url\)|ffmpeg|invalid data|youtube/i.test(errStr)) {
-            toast('本机服务无法直拉该网页 URL，自动切换本机离线实时同传');
+            toast(_t('sub.toast.localUrlFallback', null, '本机服务无法直拉该网页 URL，自动切换本机离线实时同传'));
             return startLiveRoast();
           }
           STATE.mode = 'idle';
-          setStatus('本机识别失败', errStr);
-          toast('本机 Whisper 识别失败：' + errStr.slice(0, 48));
+          setStatusKey('sub.status.localFail', null, errStr);
+          toast(_t('sub.toast.localFail', { error: errStr.slice(0, 48) }, '本机 Whisper 识别失败：' + errStr.slice(0, 48)));
           return { ok: false, error: errStr };
         }
       }
       if (!finished) {
         STATE.mode = 'idle';
-        setStatus('本机识别超时', 'timeout');
-        toast('本机 Whisper 识别超时');
+        setStatusKey('sub.status.localTimeout', null, 'timeout');
+        toast(_t('sub.toast.localTimeout', null, '本机 Whisper 识别超时'));
         return { ok: false, error: 'timeout' };
       }
     }
 
     if (!rawCues.length) {
       STATE.mode = 'idle';
-      setStatus('未识别到人声', 'empty');
-      toast('本机 Whisper 未识别到有效台词/歌词');
+      setStatusKey('sub.status.noSpeech', null, 'empty');
+      toast(_t('sub.toast.localEmpty', null, '本机 Whisper 未识别到有效台词/歌词'));
       return { ok: false, error: 'empty' };
     }
 
-    setStatus('正在翻译 ' + rawCues.length + ' 条…', '');
+    setStatusKey('sub.status.translating', { count: rawCues.length }, '');
     const bilingual = await translateLocalCues(rawCues, { title, pageUrl, isMusic });
     if (token !== STATE.runToken) return { ok: false, error: 'aborted' };
 
@@ -835,25 +871,25 @@
     STATE.lastRenderKey = '';
     renderAtCurrentTime();
     persistCache(vid, 'local-asr');
-    setStatus('本机识别 · ' + STATE.cues.length + ' 条', '');
-    toast('免 Key 本机烤肉完成！共 ' + STATE.cues.length + ' 条');
+    setStatusKey('sub.status.localDone', { count: STATE.cues.length }, '');
+    toast(_t('sub.toast.localDone', { count: STATE.cues.length }, '免 Key 本机烤肉完成！共 ' + STATE.cues.length + ' 条'));
     return { ok: true, cueCount: STATE.cues.length, source: 'local-asr' };
   }
 
   async function startFullRoast(opts) {
     const o = opts || {};
     if (!isWatchPage()) {
-      toast('请在 YouTube 视频播放页使用烤肉字幕');
+      toast(_t('sub.toast.watchOnlyRoast', null, '请在 YouTube 视频播放页使用烤肉字幕'));
       return { ok: false, error: 'not-watch-page' };
     }
     const video = findVideo();
     if (!video) {
-      toast('还没找到播放器视频');
+      toast(_t('sub.toast.noVideo', null, '还没找到播放器视频'));
       return { ok: false, error: 'no-video' };
     }
     const vid = extractVid();
     if (!vid) {
-      toast('没识别到视频 ID');
+      toast(_t('sub.toast.noVid', null, '没识别到视频 ID'));
       return { ok: false, error: 'no-vid' };
     }
     const engine = resolveRoastEngine();
@@ -861,8 +897,8 @@
       return startLocalFullRoast(o);
     }
     if (engine !== 'gemini' || !STATE.cfg.apiKey) {
-      toast('请填写 Gemini API Key，或在设置页开启免 Key 本机 Whisper');
-      setStatus('缺少 API Key', 'no-api-key');
+      toast(_t('sub.toast.needKeyOrLocal', null, '请填写 Gemini API Key，或在设置页开启免 Key 本机 Whisper'));
+      setStatusKey('sub.status.noApiKey', null, 'no-api-key');
       return { ok: false, error: 'no-api-key' };
     }
 
@@ -870,19 +906,19 @@
     if (!o.force) {
       if (STATE.vid === vid && STATE.cached && STATE.source !== 'yt-cc' && STATE.source !== 'lrc' && STATE.cues.length) {
         mountOverlay(video);
-        toast('已加载本地缓存（' + STATE.cues.length + ' 条）');
+        toast(_t('sub.toast.cacheLoaded', { count: STATE.cues.length }, '已加载本地缓存（' + STATE.cues.length + ' 条）'));
         return { ok: true, cached: true, cueCount: STATE.cues.length };
       }
       const hit = await loadCachedForCurrentVideo();
       if (hit) {
-        toast('已加载本地缓存（' + STATE.cues.length + ' 条）');
+        toast(_t('sub.toast.cacheLoaded', { count: STATE.cues.length }, '已加载本地缓存（' + STATE.cues.length + ' 条）'));
         return { ok: true, cached: true, cueCount: STATE.cues.length };
       }
     }
 
     // 直播 / 未知时长自动切到实时同传
     if (!Number.isFinite(video.duration) || video.duration <= 0) {
-      toast('检测到直播/未知时长，已切换实时同传模式');
+      toast(_t('sub.toast.liveStreamAuto', null, '检测到直播/未知时长，已切换实时同传模式'));
       return startLiveRoast();
     }
 
@@ -910,8 +946,8 @@
     let nextIdx = 0;
     const concurrency = Math.min(2, total);
 
-    setStatus('烤肉中 0/' + total + ' 段', '');
-    toast('开始整片烤肉（共 ' + total + ' 段）…');
+    setStatusKey('sub.status.roasting', { done: 0, total }, '');
+    toast(_t('sub.toast.fullStarted', { total }, '开始整片烤肉（共 ' + total + ' 段）…'));
 
     async function worker() {
       while (token === STATE.runToken && !fallbackTriggered) {
@@ -937,13 +973,13 @@
           failCount++;
           if (idx === 0 && STATE.cues.length === 0 && STATE.cfg.autoFallbackLive && isFallbackWorthyError(resp)) {
             fallbackTriggered = true;
-            toast('公开链接无法直读，自动切到实时同传模式');
+            toast(_t('sub.toast.urlFallbackLive', null, '公开链接无法直读，自动切到实时同传模式'));
             startLiveRoast();
             return;
           }
           console.warn(LOG, '分段失败 #' + idx, resp && resp.error);
           done++;
-          setStatus('烤肉中 ' + done + '/' + total + ' 段 · ' + STATE.cues.length + ' 条（' + failCount + ' 失败）', resp && resp.error);
+          setStatusKey('sub.status.roastingProgressFail', { done, total, count: STATE.cues.length, fail: failCount }, resp && resp.error);
           continue;
         }
 
@@ -960,7 +996,7 @@
           persistCache(vid, 'full');
         }
         done++;
-        setStatus('烤肉中 ' + done + '/' + total + ' 段 · ' + STATE.cues.length + ' 条', '');
+        setStatusKey('sub.status.roastingProgress', { done, total, count: STATE.cues.length }, '');
       }
     }
 
@@ -973,12 +1009,14 @@
     }
     STATE.mode = 'idle';
     if (STATE.cues.length) {
-      setStatus('完成 · ' + STATE.cues.length + ' 条', '');
-      toast('烤肉完成！共 ' + STATE.cues.length + ' 条字幕（已缓存）');
+      setStatusKey('sub.status.done', { count: STATE.cues.length }, '');
+      toast(_t('sub.toast.fullDone', { count: STATE.cues.length }, '烤肉完成！共 ' + STATE.cues.length + ' 条字幕（已缓存）'));
       return { ok: true, cueCount: STATE.cues.length };
     }
-    setStatus('未识别到台词', failCount ? 'request-failed' : 'empty');
-    toast(failCount ? '烤肉请求失败，请检查 API Key 或网络/代理' : '未识别到有效台词');
+    setStatusKey('sub.status.noDialogue', null, failCount ? 'request-failed' : 'empty');
+    toast(failCount
+      ? _t('sub.toast.fullFailed', null, '烤肉请求失败，请检查 API Key 或网络/代理')
+      : _t('sub.toast.fullEmpty', null, '未识别到有效台词'));
     return { ok: false, error: failCount ? 'request-failed' : 'empty' };
   }
 
@@ -1011,23 +1049,23 @@
 
   function startLiveRoast() {
     if (!isWatchPage()) {
-      toast('请在 YouTube 视频播放页使用实时同传');
+      toast(_t('sub.toast.watchOnlyLive', null, '请在 YouTube 视频播放页使用实时同传'));
       return { ok: false, error: 'not-watch-page' };
     }
     const video = findVideo();
     if (!video) {
-      toast('还没找到播放器视频');
+      toast(_t('sub.toast.noVideo', null, '还没找到播放器视频'));
       return { ok: false, error: 'no-video' };
     }
     const vid = extractVid();
     if (!vid) {
-      toast('没识别到视频 ID');
+      toast(_t('sub.toast.noVid', null, '没识别到视频 ID'));
       return { ok: false, error: 'no-vid' };
     }
     const engine = resolveRoastEngine();
     if (engine === 'none' || (engine === 'gemini' && !STATE.cfg.apiKey)) {
-      toast('请填写 Gemini API Key，或在设置页开启免 Key 本机 Whisper');
-      setStatus('缺少 API Key', 'no-api-key');
+      toast(_t('sub.toast.needKeyOrLocal', null, '请填写 Gemini API Key，或在设置页开启免 Key 本机 Whisper'));
+      setStatusKey('sub.status.noApiKey', null, 'no-api-key');
       return { ok: false, error: 'no-api-key' };
     }
     const useLocal = engine === 'local';
@@ -1039,26 +1077,26 @@
     try {
       const cap = video.captureStream || video.mozCaptureStream;
       if (typeof cap !== 'function') {
-        toast('当前浏览器不支持视频音轨捕获');
+        toast(_t('sub.toast.noCaptureStream', null, '当前浏览器不支持视频音轨捕获'));
         return { ok: false, error: 'no-capture-stream' };
       }
       rawStream = cap.call(video);
     } catch (e) {
-      toast('音轨捕获被阻止（可能受 DRM 保护）');
-      setStatus('音轨不可捕获', e && e.message);
+      toast(_t('sub.toast.captureBlocked', null, '音轨捕获被阻止（可能受 DRM 保护）'));
+      setStatusKey('sub.status.captureBlocked', null, e && e.message);
       return { ok: false, error: 'capture-blocked' };
     }
 
     const audioTracks = rawStream && typeof rawStream.getAudioTracks === 'function'
       ? rawStream.getAudioTracks() : [];
     if (!audioTracks.length) {
-      toast('当前视频未检测到可用音轨（请先点击播放再试）');
-      setStatus('无可用音轨', 'no-audio-track');
+      toast(_t('sub.toast.noAudioTrack', null, '当前视频未检测到可用音轨（请先点击播放再试）'));
+      setStatusKey('sub.status.noAudioTrack', null, 'no-audio-track');
       return { ok: false, error: 'no-audio-track' };
     }
 
     if (typeof MediaRecorder === 'undefined') {
-      toast('当前环境不支持 MediaRecorder');
+      toast(_t('sub.toast.noMediaRecorder', null, '当前环境不支持 MediaRecorder'));
       return { ok: false, error: 'no-media-recorder' };
     }
 
@@ -1077,8 +1115,11 @@
     const isMusic = isLikelyMusicVideo(title, channel, pageUrl);
 
     mountOverlay(video);
-    setStatus((useLocal ? '本机同传中 · ' : '同传中 · ') + STATE.cues.length + ' 条', '');
-    toast((useLocal ? '已开启免 Key 本机离线同传（每 ' : '已开启实时同传（每 ') + Math.round(chunkMs / 1000) + ' 秒一片）');
+    setStatusKey(useLocal ? 'sub.status.liveLocal' : 'sub.status.liveGemini', { count: STATE.cues.length }, '');
+    const chunkSec = Math.round(chunkMs / 1000);
+    toast(useLocal
+      ? _t('sub.toast.liveLocalStarted', { sec: chunkSec }, '已开启免 Key 本机离线同传（每 ' + chunkSec + ' 秒一片）')
+      : _t('sub.toast.liveGeminiStarted', { sec: chunkSec }, '已开启实时同传（每 ' + chunkSec + ' 秒一片）'));
 
     async function processChunk(blob, startSec, endSec) {
       if (token !== STATE.runToken) return;
@@ -1107,12 +1148,13 @@
               localNetFailCount++;
               if (localNetFailCount >= 2) {
                 stopAll(true);
-                setStatus('本机 Whisper 未连接', 'local-asr-offline');
-                toast('本机 Whisper 未启动（' + localEndpoint + '），已停止同传');
+                setStatusKey('sub.status.localOffline', null, 'local-asr-offline');
+                toast(_t('sub.toast.localOfflineStopped', { endpoint: localEndpoint }, '本机 Whisper 未启动（' + localEndpoint + '），已停止同传'));
                 return;
               }
             }
-            setStatus('本机同传出错：' + String((asrResp && asrResp.error) || '请求失败').slice(0, 24), asrResp && asrResp.error);
+            const errTxt = String((asrResp && asrResp.error) || _t('sub.status.reqFailed', null, '请求失败')).slice(0, 24);
+            setStatusKey('sub.status.liveLocalErr', { error: errTxt }, asrResp && asrResp.error);
             return;
           }
           localNetFailCount = 0;
@@ -1130,7 +1172,7 @@
             renderAtCurrentTime();
             persistCache(vid, 'local-asr');
           }
-          setStatus('本机同传中 · ' + STATE.cues.length + ' 条', '');
+          setStatusKey('sub.status.liveLocal', { count: STATE.cues.length }, '');
           return;
         }
         const prevContext = STATE.cues.slice(-2).map(c => c.zh || c.orig).filter(Boolean).join(' / ');
@@ -1149,7 +1191,8 @@
         });
         if (token !== STATE.runToken) return;
         if (!resp || !resp.ok) {
-          setStatus('同传出错：' + String((resp && resp.error) || '请求失败').slice(0, 28), resp && resp.error);
+          const errTxt = String((resp && resp.error) || _t('sub.status.reqFailed', null, '请求失败')).slice(0, 28);
+          setStatusKey('sub.status.liveGeminiErr', { error: errTxt }, resp && resp.error);
           return;
         }
         const rawCues = parseModelJson(resp.text);
@@ -1164,7 +1207,7 @@
           renderAtCurrentTime();
           persistCache(vid, 'live');
         }
-        setStatus('同传中 · ' + STATE.cues.length + ' 条', '');
+        setStatusKey('sub.status.liveGemini', { count: STATE.cues.length }, '');
       } catch (e) {
         if (token === STATE.runToken) {
           console.warn(LOG, '实时切片处理失败:', e && e.message);
@@ -1193,7 +1236,7 @@
           ? new MediaRecorder(STATE.liveAudioStream, { mimeType: mime })
           : new MediaRecorder(STATE.liveAudioStream);
       } catch (e) {
-        toast('创建录音切片失败：' + (e && e.message));
+        toast(_t('sub.toast.recorderErr', { error: (e && e.message) || '' }, '创建录音切片失败：' + (e && e.message)));
         stopAll();
         return;
       }
@@ -1263,7 +1306,7 @@
 
   function downloadSrt(mode) {
     if (!STATE.cues.length) {
-      toast('当前还没有可导出的熟肉字幕');
+      toast(_t('sub.toast.exportEmpty', null, '当前还没有可导出的熟肉字幕'));
       return { ok: false, error: 'empty' };
     }
     const off = Number(STATE.offsetSec) || 0;
@@ -1277,7 +1320,7 @@
         }));
     const text = exportSrt(shifted, mode || STATE.cfg.displayMode);
     if (!text) {
-      toast('字幕内容为空');
+      toast(_t('sub.toast.srtEmpty', null, '字幕内容为空'));
       return { ok: false, error: 'empty' };
     }
     const blob = new Blob(['\uFEFF' + text], { type: 'application/x-subrip;charset=utf-8' });
@@ -1289,7 +1332,7 @@
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('已导出 ' + (STATE.vid || '字幕') + '.srt');
+    toast(_t('sub.toast.srtExported', { name: STATE.vid || _t('sub.defaultSrtName', null, '字幕') }, '已导出 ' + (STATE.vid || '字幕') + '.srt'));
     return { ok: true, count: STATE.cues.length };
   }
 
@@ -1310,8 +1353,8 @@
     STATE.error = '';
     STATE.lastRenderKey = '';
     mountOverlay(findVideo());
-    const prefix = m.source === 'lrc' ? '歌词 · ' : (m.isAuto ? '自带自动字幕 · ' : '自带字幕 · ');
-    setStatus(prefix + STATE.cues.length + ' 条', '');
+    const key = m.source === 'lrc' ? 'sub.status.extLrc' : (m.isAuto ? 'sub.status.extCcAuto' : 'sub.status.extCc');
+    setStatusKey(key, { count: STATE.cues.length }, '');
     return { ok: true, cueCount: STATE.cues.length, source: STATE.source };
   }
 
@@ -1348,7 +1391,7 @@
     STATE.pendingAutoPlayVideo = video;
     STATE.pendingAutoPlayHandler = handler;
     video.addEventListener('play', handler, { once: true });
-    setStatus('本机 Whisper 就绪 · 播放即识别', '');
+    setStatusKey('sub.status.localArmed', null, '');
     return { ok: true, armed: true };
   }
 
@@ -1359,6 +1402,7 @@
     STATE.offsetSec = 0;
     STATE.cached = false;
     STATE.error = '';
+    STATE.statusSpec = null;
     STATE.progressText = '';
     STATE.vid = '';
     STATE.lastRenderKey = '';
@@ -1401,6 +1445,7 @@
     exportSrt,
     // 运行时
     applyConfig,
+    refreshLocale,
     mountOverlay,
     loadCachedForCurrentVideo,
     loadExternalCues,

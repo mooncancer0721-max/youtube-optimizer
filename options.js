@@ -1,4 +1,4 @@
-// YouTube 优化助手 v2.0.0 - 设置页逻辑
+// YouTube 优化助手 v2.5.0 - 设置页逻辑
 (function () {
   'use strict';
 
@@ -6,6 +6,22 @@
   const Enhancer = (typeof window !== 'undefined' && window.YtEnhancer) ? window.YtEnhancer : null;
   const SubtitleRoast = (typeof window !== 'undefined' && window.YtSubtitleRoast) ? window.YtSubtitleRoast : null;
   const AcgCorpus = (typeof window !== 'undefined' && window.YtAcgCorpus) ? window.YtAcgCorpus : null;
+
+  function getI18n() {
+    if (typeof globalThis !== 'undefined' && globalThis.XI18N) return globalThis.XI18N;
+    if (typeof window !== 'undefined' && window.XI18N) return window.XI18N;
+    return null;
+  }
+
+  function _t(key, params, fallback) {
+    const i18n = getI18n();
+    if (i18n && typeof i18n.t === 'function') return i18n.t(key, params);
+    let s = fallback != null ? String(fallback) : key;
+    if (params && typeof params === 'object') {
+      s = s.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(params, k) && params[k] != null ? String(params[k]) : m));
+    }
+    return s;
+  }
 
   const DEFAULT_SUBTITLE = {
     enabled: true,
@@ -47,14 +63,21 @@
   };
 
   let settings = null;
+  let i18nBound = false;
   const $ = (id) => document.getElementById(id);
   const on = (id, ev, fn) => { const el = $(id); if (el && el.addEventListener) el.addEventListener(ev, fn); };
 
-  function escapeHtml(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
+  function makeEl(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = String(text);
+    return el;
   }
+
+  function makeEmpty(text) {
+    return makeEl('div', 'empty', text);
+  }
+
   function norm(s) { return String(s == null ? '' : s).trim().toLowerCase(); }
   function send(msg) {
     try {
@@ -107,7 +130,33 @@
     return out;
   }
 
+  function syncApiKeyToggleLabel() {
+    const inp = $('sub-api-key');
+    const btn = $('sub-api-key-toggle');
+    if (!inp || !btn) return;
+    btn.textContent = inp.type === 'text' ? _t('common.hide', null, '隐藏') : _t('common.show', null, '显示');
+  }
+
+  function bindI18nSync() {
+    const i18n = getI18n();
+    if (i18nBound || !i18n || typeof i18n.onChange !== 'function') return;
+    i18nBound = true;
+    i18n.onChange(() => {
+      if (!settings) return;
+      const glossaryEl = $('sub-custom-glossary');
+      const glossaryText = glossaryEl ? glossaryEl.value : (settings.subtitle && settings.subtitle.customGlossary) || '';
+      updateCorpusStatsUI(glossaryText);
+      syncApiKeyToggleLabel();
+      renderAll();
+    });
+  }
+
   async function load() {
+    const i18n = getI18n();
+    if (i18n && typeof i18n.init === 'function') {
+      try { await i18n.init(); } catch (_e) { /* ignore */ }
+    }
+    bindI18nSync();
     const r = await send({ type: 'getSettings' });
     settings = ensureShape(r && r.ok ? r.settings : null);
     try {
@@ -202,6 +251,7 @@
       if (modelSel) modelSel.value = 'custom';
       if (modelCustom) { modelCustom.style.display = 'inline-block'; modelCustom.value = curModel; }
     }
+    syncApiKeyToggleLabel();
   }
 
   function readSubtitleModel() {
@@ -218,10 +268,16 @@
     if (statsEl && AcgCorpus && typeof AcgCorpus.getStats === 'function') {
       const st = AcgCorpus.getStats();
       const totalShots = (st.fewShotAcg || 0) + (st.fewShotSong || 0) + (st.fewShotEn || 0) + (st.fewShotYue || 0) + (st.fewShotNan || 0);
-      statsEl.textContent = '内置增强语料：共 ' + st.totalGlossary + ' 条术语（VTuber ' + st.vtuberCount +
-        ' · 二次元 ' + st.acgCount + ' · 日语歌 ' + st.songCount +
-        ' · 英文 ' + (st.enCount || 0) + ' · 粤语 ' + (st.yueCount || 0) + ' · 闽南语 ' + (st.nanCount || 0) +
-        '）+ ' + totalShots + ' 条熟肉示范句（Few-shot），烤肉时按标题与风格动态注入 Prompt。';
+      statsEl.textContent = _t('opt.sub.corpusStats', {
+        total: st.totalGlossary,
+        vtuber: st.vtuberCount,
+        acg: st.acgCount,
+        song: st.songCount,
+        en: st.enCount || 0,
+        yue: st.yueCount || 0,
+        nan: st.nanCount || 0,
+        shots: totalShots
+      });
     }
     const cntEl = $('sub-glossary-count');
     if (cntEl && AcgCorpus && typeof AcgCorpus.parseCustomGlossary === 'function') {
@@ -318,7 +374,7 @@
       subtitle: settings.subtitle
     }, extra || {});
     const r = await send({ type: 'saveSettings', settings: payload });
-    if (r && r.ok === false) showStatus('⚠ 保存失败：' + (r.error || ''), false);
+    if (r && r.ok === false) showStatus(_t('opt.msg.saveFailed', { error: r.error || '' }), false);
     return r;
   }
 
@@ -332,18 +388,20 @@
   function renderChips(listId, countId, items, cls, onRemove) {
     const list = $(listId);
     if (!list) return;
-    list.innerHTML = '';
+    list.textContent = '';
     const arr = items || [];
     if (countId && $(countId)) $(countId).textContent = arr.length;
     if (!arr.length) {
-      list.innerHTML = '<div class="empty">暂无</div>';
+      list.appendChild(makeEmpty(_t('common.empty')));
       return;
     }
     arr.forEach((word) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip ' + (cls || '');
-      chip.innerHTML = escapeHtml(word) + ' <span class="x" title="删除">✕</span>';
-      chip.querySelector('.x').addEventListener('click', () => onRemove(word));
+      const chip = makeEl('span', 'chip ' + (cls || ''));
+      chip.appendChild(makeEl('span', '', word));
+      const x = makeEl('span', 'x', '✕');
+      x.title = _t('common.delete');
+      x.addEventListener('click', () => onRemove(word));
+      chip.appendChild(x);
       list.appendChild(chip);
     });
   }
@@ -359,7 +417,7 @@
     words.forEach(w => { if (!seen.has(norm(w))) { cur.push(w); seen.add(norm(w)); } });
     settings[field] = cur;
     input.value = '';
-    saveAndRender('✅ 已添加');
+    saveAndRender(_t('opt.msg.added'));
   }
 
   // ============ 错字提示（移植自 bilibili-optimizer） ============
@@ -373,7 +431,7 @@
   function renderTitleTypo() {
     const box = $('title-typo');
     if (!box) return;
-    box.innerHTML = '';
+    box.textContent = '';
     const ignored = new Set((settings.titleTypoIgnored || []).map(norm));
     const learned = Object.entries(settings.learnedTags || {}).filter(([, n]) => Number(n) >= 2);
     if (!learned.length) return;
@@ -386,20 +444,29 @@
         if (CJK_WORD_RE.test(t) && oneCharApart(kw, t) && (!best || n > best.n)) best = { t, n };
       });
       if (!best) return;
-      const row = document.createElement('div');
-      row.className = 'typo-row';
-      row.innerHTML = '<span>「' + escapeHtml(kw) + '」与已学习标签「<b>' + escapeHtml(best.t) + '</b>」只差一字</span>' +
-        '<button class="btn mini" data-act="fix">改成「' + escapeHtml(best.t) + '」</button>' +
-        '<button class="btn mini" data-act="ignore">不更改</button>';
-      row.querySelector('[data-act="fix"]').addEventListener('click', () => {
+      const row = makeEl('div', 'typo-row');
+      const msg = makeEl('span');
+      msg.appendChild(makeEl('span', '', _t('opt.msg.typoRow', { kw })));
+      msg.appendChild(makeEl('b', '', best.t));
+      msg.appendChild(makeEl('span', '', _t('opt.msg.typoRowEnd')));
+      const fixBtn = makeEl('button', 'btn mini', _t('opt.msg.typoFixBtn', { word: best.t }));
+      fixBtn.type = 'button';
+      fixBtn.setAttribute('data-act', 'fix');
+      fixBtn.addEventListener('click', () => {
         settings.titleBlockKeywords = settings.titleBlockKeywords.map(x => x === kw ? best.t : x);
         settings.titleBlockKeywords = [...new Set(settings.titleBlockKeywords)];
-        saveAndRender('✅ 已修正为「' + best.t + '」');
+        saveAndRender(_t('opt.msg.typoFixed', { word: best.t }));
       });
-      row.querySelector('[data-act="ignore"]').addEventListener('click', () => {
+      const ignBtn = makeEl('button', 'btn mini', _t('opt.msg.typoIgnoreBtn'));
+      ignBtn.type = 'button';
+      ignBtn.setAttribute('data-act', 'ignore');
+      ignBtn.addEventListener('click', () => {
         settings.titleTypoIgnored.push(kw);
-        saveAndRender('已忽略该词的错字提示');
+        saveAndRender(_t('opt.msg.typoIgnored'));
       });
+      row.appendChild(msg);
+      row.appendChild(fixBtn);
+      row.appendChild(ignBtn);
       box.appendChild(row);
     });
   }
@@ -439,18 +506,18 @@
     renderChips('title-list', 'title-count', settings.titleBlockKeywords, 'tag', (w) => {
       settings.titleBlockKeywords = (settings.titleBlockKeywords || []).filter(x => x !== w);
       settings.titleTypoIgnored = (settings.titleTypoIgnored || []).filter(x => norm(x) !== norm(w));
-      saveAndRender('✅ 已删除关键词「' + w + '」');
+      saveAndRender(_t('opt.msg.kwDeleted', { word: w }));
     });
     renderTitleTypo();
 
     renderChips('channel-list', 'channel-count', settings.blockChannels, 'chan', (w) => {
       settings.blockChannels = (settings.blockChannels || []).filter(x => x !== w);
-      saveAndRender('✅ 已删除频道「' + w + '」');
+      saveAndRender(_t('opt.msg.chDeleted', { word: w }));
     });
 
     renderChips('dis-list', 'dis-count', settings.disTags, 'dis', (w) => {
       settings.disTags = (settings.disTags || []).filter(x => x !== w);
-      saveAndRender('✅ 已删除标签「' + w + '」');
+      saveAndRender(_t('opt.msg.disDeleted', { word: w }));
     });
 
     renderFav();
@@ -472,33 +539,31 @@
     const r = await send({ type: 'listSubtitleCache' });
     const items = (r && r.ok && Array.isArray(r.items)) ? r.items : [];
     if (countEl) countEl.textContent = items.length;
-    list.innerHTML = '';
+    list.textContent = '';
     if (!items.length) {
-      list.innerHTML = '<div class="empty">还没有缓存的熟肉字幕</div>';
+      list.appendChild(makeEmpty(_t('opt.msg.cacheEmpty')));
       return;
     }
     items.forEach(it => {
-      const row = document.createElement('div');
-      row.className = 'recent-row';
+      const row = makeEl('div', 'recent-row');
       const when = it.updatedAt ? new Date(it.updatedAt) : null;
       const time = when ? (when.getMonth() + 1) + '-' + when.getDate() + ' ' +
         String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0') : '';
-      const main = document.createElement('div');
-      main.className = 'recent-main';
-      const tDiv = document.createElement('div');
-      tDiv.className = 'recent-title';
+      const main = makeEl('div', 'recent-main');
+      const tDiv = makeEl('div', 'recent-title', it.title || it.vid);
       tDiv.title = it.title || it.vid;
-      tDiv.textContent = it.title || it.vid;
-      const mDiv = document.createElement('div');
-      mDiv.className = 'recent-meta';
-      mDiv.textContent = it.vid + ' · ' + (it.cueCount || 0) + ' 条 · ' + (it.source === 'live' ? '同传' : '整片') + (time ? ' · ' + time : '');
+      const srcLabel = it.source === 'live' ? _t('opt.msg.cacheSrcLive') : _t('opt.msg.cacheSrcFull');
+      const mDiv = makeEl('div', 'recent-meta', _t('opt.msg.cacheMeta', {
+        vid: it.vid,
+        count: it.cueCount || 0,
+        source: srcLabel,
+        time: time ? ' · ' + time : ''
+      }));
       main.appendChild(tDiv);
       main.appendChild(mDiv);
 
-      const expBtn = document.createElement('button');
-      expBtn.className = 'btn mini';
+      const expBtn = makeEl('button', 'btn mini', _t('common.exportSrt'));
       expBtn.type = 'button';
-      expBtn.textContent = '导出 SRT';
       expBtn.addEventListener('click', async () => {
         const res = await send({ type: 'getSubtitleCache', vid: it.vid });
         if (!res || !res.ok || !res.entry || !Array.isArray(res.entry.cues) || !SubtitleRoast) return;
@@ -513,14 +578,12 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
-      const delBtn = document.createElement('button');
-      delBtn.className = 'btn mini';
+      const delBtn = makeEl('button', 'btn mini', _t('common.delete'));
       delBtn.type = 'button';
-      delBtn.textContent = '删除';
       delBtn.addEventListener('click', async () => {
         await send({ type: 'deleteSubtitleCache', vid: it.vid });
         renderSubtitleCache();
-        showStatus('✅ 已删除字幕缓存 ' + it.vid);
+        showStatus(_t('opt.msg.cacheDeleted', { vid: it.vid }));
       });
 
       row.appendChild(main);
@@ -545,27 +608,33 @@
     if (!list) return;
     const arr = settings.favTags || [];
     if ($('fav-count')) $('fav-count').textContent = arr.length;
-    list.innerHTML = '';
-    if (!arr.length) { list.innerHTML = '<div class="empty">暂无</div>'; return; }
+    list.textContent = '';
+    if (!arr.length) { list.appendChild(makeEmpty(_t('common.empty'))); return; }
     arr.forEach((tag) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip fav';
-      chip.innerHTML = escapeHtml(tag) + ' <input class="w" type="number" min="1" max="10" value="' +
-        favWeightOfLocal(tag) + '"><span class="x" title="删除">✕</span>';
-      const input = chip.querySelector('input');
+      const chip = makeEl('span', 'chip fav');
+      chip.appendChild(makeEl('span', '', tag));
+      const input = makeEl('input', 'w');
+      input.type = 'number';
+      input.min = '1';
+      input.max = '10';
+      input.value = String(favWeightOfLocal(tag));
       input.addEventListener('change', () => {
         const v = Math.min(10, Math.max(1, Math.round(Number(input.value) || 4)));
         input.value = v;
         const key = Object.keys(settings.favWeights || {}).find(k => norm(k) === norm(tag)) || tag;
         settings.favWeights[key] = v;
-        saveAndRender('✅ 权重已改为 ' + v);
+        saveAndRender(_t('opt.msg.weightChanged', { val: v }));
       });
-      chip.querySelector('.x').addEventListener('click', () => {
-        settings.favTags = (settings.favTags || []).filter(x => x !== tag);
+      const x = makeEl('span', 'x', '✕');
+      x.title = _t('common.delete');
+      x.addEventListener('click', () => {
+        settings.favTags = (settings.favTags || []).filter(x2 => x2 !== tag);
         const key = Object.keys(settings.favWeights || {}).find(k => norm(k) === norm(tag));
         if (key) delete settings.favWeights[key];
-        saveAndRender('✅ 已删除喜欢标签「' + tag + '」');
+        saveAndRender(_t('opt.msg.favDeleted', { tag }));
       });
+      chip.appendChild(input);
+      chip.appendChild(x);
       list.appendChild(chip);
     });
   }
@@ -575,16 +644,19 @@
     if (!list) return;
     const entries = Object.entries(settings.dislikeTopics || {}).sort((a, b) => b[1] - a[1]);
     if ($('topic-count')) $('topic-count').textContent = entries.length;
-    list.innerHTML = '';
-    if (!entries.length) { list.innerHTML = '<div class="empty">还没有学习记录：在 YouTube 卡片上点「✕」就会开始学</div>'; return; }
+    list.textContent = '';
+    if (!entries.length) { list.appendChild(makeEmpty(_t('opt.msg.topicsEmpty'))); return; }
     entries.forEach(([word, weight]) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip dis';
-      chip.innerHTML = escapeHtml(word) + ' <span class="cnt">×' + weight + '</span><span class="x" title="删除">✕</span>';
-      chip.querySelector('.x').addEventListener('click', () => {
+      const chip = makeEl('span', 'chip dis');
+      chip.appendChild(makeEl('span', '', word));
+      chip.appendChild(makeEl('span', 'cnt', '×' + weight));
+      const x = makeEl('span', 'x', '✕');
+      x.title = _t('common.delete');
+      x.addEventListener('click', () => {
         removeWordEverywhere(word);
-        saveAndRender('✅ 已删除「' + word + '」，以后不会再自动学回来');
+        saveAndRender(_t('opt.msg.wordDeletedTomb', { word }));
       });
+      chip.appendChild(x);
       list.appendChild(chip);
     });
   }
@@ -594,22 +666,27 @@
     if (!list) return;
     const entries = Object.entries(settings.dislikeTags || {}).sort((a, b) => b[1] - a[1]);
     if ($('dtag-count')) $('dtag-count').textContent = entries.length;
-    list.innerHTML = '';
-    if (!entries.length) { list.innerHTML = '<div class="empty">还没有记录</div>'; return; }
+    list.textContent = '';
+    if (!entries.length) { list.appendChild(makeEmpty(_t('opt.msg.recordsEmpty'))); return; }
     entries.forEach(([word, count]) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip';
-      chip.innerHTML = escapeHtml(word) + ' <span class="cnt">×' + count + '</span>' +
-        '<span class="plus" title="加入不感兴趣词">＋</span><span class="x" title="删除">✕</span>';
-      chip.querySelector('.plus').addEventListener('click', () => {
+      const chip = makeEl('span', 'chip');
+      chip.appendChild(makeEl('span', '', word));
+      chip.appendChild(makeEl('span', 'cnt', '×' + count));
+      const plus = makeEl('span', 'plus', '＋');
+      plus.title = _t('opt.msg.addDislikeTitle');
+      plus.addEventListener('click', () => {
         settings.dislikeTopics[word] = Math.max(Number(settings.dislikeTopics[word]) || 0, 4);
         restoreDeletedWord(word);
-        saveAndRender('✅ 已加入不感兴趣词「' + word + '」');
+        saveAndRender(_t('opt.msg.dtagAdded', { word }));
       });
-      chip.querySelector('.x').addEventListener('click', () => {
+      const x = makeEl('span', 'x', '✕');
+      x.title = _t('common.delete');
+      x.addEventListener('click', () => {
         removeWordEverywhere(word);
-        saveAndRender('✅ 已删除「' + word + '」，以后不会再自动学回来');
+        saveAndRender(_t('opt.msg.wordDeletedTomb', { word }));
       });
+      chip.appendChild(plus);
+      chip.appendChild(x);
       list.appendChild(chip);
     });
   }
@@ -619,16 +696,18 @@
     if (!list) return;
     const entries = Object.entries(settings.deletedDislikeWords || {}).sort((a, b) => b[1] - a[1]);
     if ($('deleted-count')) $('deleted-count').textContent = entries.length;
-    list.innerHTML = '';
-    if (!entries.length) { list.innerHTML = '<div class="empty">还没有删除过词条</div>'; return; }
+    list.textContent = '';
+    if (!entries.length) { list.appendChild(makeEmpty(_t('opt.msg.deletedEmpty'))); return; }
     entries.forEach(([word]) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip deleted-word';
-      chip.innerHTML = escapeHtml(word) + ' <span class="restore" title="恢复">恢复</span>';
-      chip.querySelector('.restore').addEventListener('click', () => {
+      const chip = makeEl('span', 'chip deleted-word');
+      chip.appendChild(makeEl('span', '', word));
+      const rest = makeEl('span', 'restore', _t('common.restore'));
+      rest.title = _t('common.restore');
+      rest.addEventListener('click', () => {
         restoreDeletedWord(word);
-        saveAndRender('✅ 已恢复「' + word + '」');
+        saveAndRender(_t('opt.msg.wordRestored', { word }));
       });
+      chip.appendChild(rest);
       list.appendChild(chip);
     });
   }
@@ -638,21 +717,26 @@
     if (!list) return;
     const arr = settings.suggestedKeywords || [];
     if ($('sug-count')) $('sug-count').textContent = arr.length;
-    list.innerHTML = '';
-    if (!arr.length) { list.innerHTML = '<div class="empty">暂无建议词</div>'; return; }
+    list.textContent = '';
+    if (!arr.length) { list.appendChild(makeEmpty(_t('opt.msg.sugEmpty'))); return; }
     arr.forEach((word) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip sug';
-      chip.innerHTML = escapeHtml(word) + ' <span class="ok" title="采纳">✓</span><span class="x" title="忽略">✕</span>';
-      chip.querySelector('.ok').addEventListener('click', () => {
+      const chip = makeEl('span', 'chip sug');
+      chip.appendChild(makeEl('span', '', word));
+      const ok = makeEl('span', 'ok', '✓');
+      ok.title = _t('common.accept');
+      ok.addEventListener('click', () => {
         settings.titleBlockKeywords = [...new Set([...(settings.titleBlockKeywords || []), word])];
         settings.suggestedKeywords = (settings.suggestedKeywords || []).filter(x => x !== word);
-        saveAndRender('✅ 已采纳「' + word + '」');
+        saveAndRender(_t('opt.msg.sugAccepted', { word }));
       });
-      chip.querySelector('.x').addEventListener('click', () => {
+      const x = makeEl('span', 'x', '✕');
+      x.title = _t('common.ignore');
+      x.addEventListener('click', () => {
         settings.suggestedKeywords = (settings.suggestedKeywords || []).filter(x => x !== word);
-        saveAndRender('已忽略');
+        saveAndRender(_t('opt.msg.ignored'));
       });
+      chip.appendChild(ok);
+      chip.appendChild(x);
       list.appendChild(chip);
     });
   }
@@ -662,21 +746,29 @@
     if (!list) return;
     const arr = (settings.recentActions || []).slice().reverse();
     if ($('recent-count')) $('recent-count').textContent = arr.length;
-    list.innerHTML = '';
-    if (!arr.length) { list.innerHTML = '<div class="empty">还没有记录</div>'; return; }
+    list.textContent = '';
+    if (!arr.length) { list.appendChild(makeEmpty(_t('opt.msg.recordsEmpty'))); return; }
     arr.forEach((a) => {
-      const row = document.createElement('div');
-      row.className = 'recent-row';
+      const row = makeEl('div', 'recent-row');
       const when = a.ts ? new Date(a.ts) : null;
       const time = when ? (when.getMonth() + 1) + '-' + when.getDate() + ' ' +
         String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0') : '';
       const topics = Object.keys(a.topics || {});
-      const detail = [topics.length ? '主题：' + topics.slice(0, 4).join('、') : '',
-        a.channel ? '频道：' + a.channel : ''].filter(Boolean).join(' · ');
-      row.innerHTML = '<div class="recent-main"><div class="recent-title" title="' + escapeHtml(a.title || '') + '">' +
-        escapeHtml(a.title || '(无标题)') + '</div><div class="recent-meta">' + escapeHtml(time) + ' ' + escapeHtml(detail) + '</div></div>' +
-        '<button class="btn mini" type="button">撤销</button>';
-      row.querySelector('button').addEventListener('click', () => undo(a.id));
+      const detail = [
+        topics.length ? _t('opt.msg.recentTopics', { topics: topics.slice(0, 4).join('、') }) : '',
+        a.channel ? _t('opt.msg.recentChannel', { channel: a.channel }) : ''
+      ].filter(Boolean).join(' · ');
+      const main = makeEl('div', 'recent-main');
+      const titleDiv = makeEl('div', 'recent-title', a.title || _t('common.untitled'));
+      titleDiv.title = a.title || '';
+      const metaDiv = makeEl('div', 'recent-meta', (time ? time + ' ' : '') + detail);
+      main.appendChild(titleDiv);
+      main.appendChild(metaDiv);
+      const undoBtn = makeEl('button', 'btn mini', _t('common.undo'));
+      undoBtn.type = 'button';
+      undoBtn.addEventListener('click', () => undo(a.id));
+      row.appendChild(main);
+      row.appendChild(undoBtn);
       list.appendChild(row);
     });
   }
@@ -699,7 +791,7 @@
       if (next > 0) settings.dislikeTags[k] = next; else delete settings.dislikeTags[k];
     });
     list.splice(idx, 1);
-    saveAndRender('✅ 已撤销这次记录');
+    saveAndRender(_t('opt.msg.undone'));
   }
 
   function renderLearned() {
@@ -707,22 +799,27 @@
     if (!list) return;
     const entries = Object.entries(settings.learnedTags || {}).sort((a, b) => b[1] - a[1]).slice(0, 60);
     if ($('learned-count')) $('learned-count').textContent = Object.keys(settings.learnedTags || {}).length;
-    list.innerHTML = '';
-    if (!entries.length) { list.innerHTML = '<div class="empty">在 YouTube 视频页停留 10 秒以上会自动学习标签</div>'; return; }
+    list.textContent = '';
+    if (!entries.length) { list.appendChild(makeEmpty(_t('opt.msg.learnedEmpty'))); return; }
     entries.forEach(([tag, cnt]) => {
-      const chip = document.createElement('span');
-      chip.className = 'chip';
-      chip.innerHTML = escapeHtml(tag) + ' <span class="cnt">×' + cnt + '</span>' +
-        '<span class="ok" title="加入喜欢">❤</span><span class="x" title="加入不喜欢">✕</span>';
-      chip.querySelector('.ok').addEventListener('click', () => {
+      const chip = makeEl('span', 'chip');
+      chip.appendChild(makeEl('span', '', tag));
+      chip.appendChild(makeEl('span', 'cnt', '×' + cnt));
+      const ok = makeEl('span', 'ok', '❤');
+      ok.title = _t('opt.msg.addFavTitle');
+      ok.addEventListener('click', () => {
         if (!settings.favTags.some(t => norm(t) === norm(tag))) settings.favTags.push(tag);
         if (!settings.favWeights[tag]) settings.favWeights[tag] = 4;
-        saveAndRender('✅ 已加入喜欢「' + tag + '」');
+        saveAndRender(_t('opt.msg.favAdded', { tag }));
       });
-      chip.querySelector('.x').addEventListener('click', () => {
+      const x = makeEl('span', 'x', '✕');
+      x.title = _t('opt.msg.addDisTitle');
+      x.addEventListener('click', () => {
         if (!settings.disTags.some(t => norm(t) === norm(tag))) settings.disTags.push(tag);
-        saveAndRender('✅ 已加入不喜欢「' + tag + '」');
+        saveAndRender(_t('opt.msg.disAdded', { tag }));
       });
+      chip.appendChild(ok);
+      chip.appendChild(x);
       list.appendChild(chip);
     });
   }
@@ -742,7 +839,7 @@
 
     const clusterList = $('interest-cluster-list');
     if (clusterList) {
-      clusterList.innerHTML = '';
+      clusterList.textContent = '';
       const hidden = new Set(settings.interestHidden || []);
       const all = (model && Array.isArray(model.clusters)) ? model.clusters : [];
       const visible = all.filter(c => {
@@ -752,50 +849,59 @@
       });
       setTxt('interest-cluster-count', visible.length);
       if (!visible.length) {
-        clusterList.innerHTML = '<div class="empty">还没有训练出兴趣簇（积累 ≥6 条观看记录后点「立即重新训练」）</div>';
+        clusterList.appendChild(makeEmpty(_t('opt.msg.clustersEmpty')));
       } else {
         visible.forEach(c => {
           const sig = InterestML ? InterestML.clusterSignature(c) : String(c.id);
           const terms = InterestML ? InterestML.editableTerms(c, settings.interestEdits || {}) : (c.terms || []);
-          const card = document.createElement('div');
-          card.className = 'cluster-card';
+          const card = makeEl('div', 'cluster-card');
           const share = model && model.corpusSize ? Math.round(((c.size || 0) / Math.max(1, model.corpusSize)) * 100) : 0;
-          card.innerHTML =
-            '<div class="cluster-head"><b>' + escapeHtml(c.label || ('簇 ' + c.id)) + '</b>' +
-            '<span class="cluster-share">' + (c.size || 0) + ' 条 · ' + share + '%</span>' +
-            '<button class="btn mini" data-act="del-cluster" type="button">删除簇</button></div>' +
-            '<div class="cluster-terms"></div>' +
-            (Array.isArray(c.examples) && c.examples.length
-              ? '<div class="cluster-examples">' + escapeHtml(c.examples.slice(0, 2).join(' · ')) + '</div>'
-              : '');
-          const tBox = card.querySelector('.cluster-terms');
+          const head = makeEl('div', 'cluster-head');
+          head.appendChild(makeEl('b', '', c.label || _t('opt.msg.clusterFallback', { id: c.id })));
+          head.appendChild(makeEl('span', 'cluster-share', _t('opt.msg.clusterShare', { size: c.size || 0, share })));
+          const delBtn = makeEl('button', 'btn mini', _t('opt.msg.delCluster'));
+          delBtn.type = 'button';
+          delBtn.setAttribute('data-act', 'del-cluster');
+          delBtn.addEventListener('click', () => {
+            if (!settings.interestHidden.includes(sig)) settings.interestHidden.push(sig);
+            saveAndRender(_t('opt.msg.clusterHidden'));
+          });
+          head.appendChild(delBtn);
+
+          const tBox = makeEl('div', 'cluster-terms');
           terms.forEach(term => {
             const name = typeof term === 'string' ? term : (term && term.term) || '';
             if (!name) return;
-            const chip = document.createElement('span');
-            chip.className = 'chip term-edit';
-            chip.innerHTML = '<span class="nm" title="点击改名">' + escapeHtml(name) + '</span><span class="x" title="删除">✕</span>';
-            chip.querySelector('.x').addEventListener('click', () => {
-              const next = terms.map(x => typeof x === 'string' ? x : x.term).filter(x => x && x !== name);
-              settings.interestEdits[sig] = { terms: next, updatedAt: Date.now() };
-              saveAndRender('✅ 已移除词条「' + name + '」');
-            });
-            chip.querySelector('.nm').addEventListener('click', () => {
-              const renamed = prompt('修改词条名称：', name);
+            const chip = makeEl('span', 'chip term-edit');
+            const nm = makeEl('span', 'nm', name);
+            nm.title = _t('opt.msg.termRenameTitle');
+            nm.addEventListener('click', () => {
+              const renamed = prompt(_t('opt.msg.termRenamePrompt'), name);
               if (!renamed || !renamed.trim()) return;
               const next = terms.map(x => {
                 const s = typeof x === 'string' ? x : x.term;
                 return s === name ? renamed.trim() : s;
               }).filter(Boolean);
               settings.interestEdits[sig] = { terms: next, updatedAt: Date.now() };
-              saveAndRender('✅ 已改名为「' + renamed.trim() + '」');
+              saveAndRender(_t('opt.msg.termRenamed', { name: renamed.trim() }));
             });
+            const x = makeEl('span', 'x', '✕');
+            x.title = _t('common.delete');
+            x.addEventListener('click', () => {
+              const next = terms.map(x2 => typeof x2 === 'string' ? x2 : x2.term).filter(x2 => x2 && x2 !== name);
+              settings.interestEdits[sig] = { terms: next, updatedAt: Date.now() };
+              saveAndRender(_t('opt.msg.termRemoved', { name }));
+            });
+            chip.appendChild(nm);
+            chip.appendChild(x);
             tBox.appendChild(chip);
           });
-          card.querySelector('[data-act="del-cluster"]').addEventListener('click', () => {
-            if (!settings.interestHidden.includes(sig)) settings.interestHidden.push(sig);
-            saveAndRender('✅ 已隐藏该兴趣簇');
-          });
+
+          card.appendChild(head);
+          card.appendChild(tBox);
+          if (Array.isArray(c.examples) && c.examples.length) {
+            card.appendChild(makeEl('div', 'cluster-examples', c.examples.slice(0, 2).join(' · ')));
+          }
           clusterList.appendChild(card);
         });
       }
@@ -806,22 +912,24 @@
     if (customList) {
       const customs = settings.interestCustomClusters || [];
       setTxt('interest-custom-count', customs.length);
-      customList.innerHTML = '';
+      customList.textContent = '';
       if (!customs.length) {
-        customList.innerHTML = '<div class="empty">还没有手动兴趣簇</div>';
+        customList.appendChild(makeEmpty(_t('opt.msg.customEmpty')));
       } else {
         customs.forEach((c, idx) => {
-          const card = document.createElement('div');
-          card.className = 'cluster-card';
-          card.innerHTML =
-            '<div class="cluster-head"><b>' + escapeHtml(c.name || '未命名') + '</b>' +
-            '<span class="cluster-share">' + ((c.terms || []).length) + ' 个词条</span>' +
-            '<button class="btn mini" type="button">删除</button></div>' +
-            '<div class="cluster-examples">' + escapeHtml((c.terms || []).join('、')) + '</div>';
-          card.querySelector('button').addEventListener('click', () => {
+          const card = makeEl('div', 'cluster-card');
+          const head = makeEl('div', 'cluster-head');
+          head.appendChild(makeEl('b', '', c.name || _t('opt.msg.unnamed')));
+          head.appendChild(makeEl('span', 'cluster-share', _t('opt.msg.customTermCount', { count: (c.terms || []).length })));
+          const btn = makeEl('button', 'btn mini', _t('common.delete'));
+          btn.type = 'button';
+          btn.addEventListener('click', () => {
             settings.interestCustomClusters.splice(idx, 1);
-            saveAndRender('✅ 已删除手动簇');
+            saveAndRender(_t('opt.msg.customDeleted'));
           });
+          head.appendChild(btn);
+          card.appendChild(head);
+          card.appendChild(makeEl('div', 'cluster-examples', (c.terms || []).join('、')));
           customList.appendChild(card);
         });
       }
@@ -834,15 +942,16 @@
       const hs = settings.interestHidden || [];
       hiddenWrap.style.display = hs.length ? 'block' : 'none';
       setTxt('interest-hidden-count', hs.length);
-      hiddenList.innerHTML = '';
+      hiddenList.textContent = '';
       hs.forEach(sig => {
-        const chip = document.createElement('span');
-        chip.className = 'chip deleted-word';
-        chip.innerHTML = escapeHtml(sig) + ' <span class="restore">恢复</span>';
-        chip.querySelector('.restore').addEventListener('click', () => {
+        const chip = makeEl('span', 'chip deleted-word');
+        chip.appendChild(makeEl('span', '', sig));
+        const rest = makeEl('span', 'restore', _t('common.restore'));
+        rest.addEventListener('click', () => {
           settings.interestHidden = settings.interestHidden.filter(x => x !== sig);
-          saveAndRender('✅ 已恢复该兴趣簇');
+          saveAndRender(_t('opt.msg.clusterRestored'));
         });
+        chip.appendChild(rest);
         hiddenList.appendChild(chip);
       });
     }
@@ -852,22 +961,24 @@
     if (pushBox) {
       const merged = InterestML ? InterestML.pushTerms(model, settings.interestEdits || {}, settings.interestExtra || []) : (settings.interestExtra || []);
       setTxt('interest-push-count', merged.length);
-      pushBox.innerHTML = '';
+      pushBox.textContent = '';
       if (!merged.length) {
-        pushBox.innerHTML = '<div class="empty">暂无推送词条</div>';
+        pushBox.appendChild(makeEmpty(_t('opt.msg.pushEmpty')));
       } else {
         merged.slice(0, 80).forEach(item => {
           const t = typeof item === 'string' ? item : (item && item.term) || '';
           if (!t) return;
           const isExtra = (settings.interestExtra || []).some(e => norm(e) === norm(t));
-          const chip = document.createElement('span');
-          chip.className = 'chip' + (isExtra ? ' fav' : '');
-          chip.innerHTML = escapeHtml(t) + (isExtra ? ' <span class="x" title="删除">✕</span>' : '');
+          const chip = makeEl('span', 'chip' + (isExtra ? ' fav' : ''));
+          chip.appendChild(makeEl('span', '', t));
           if (isExtra) {
-            chip.querySelector('.x').addEventListener('click', () => {
+            const x = makeEl('span', 'x', '✕');
+            x.title = _t('common.delete');
+            x.addEventListener('click', () => {
               settings.interestExtra = settings.interestExtra.filter(e => norm(e) !== norm(t));
-              saveAndRender('✅ 已移除补充词条「' + t + '」');
+              saveAndRender(_t('opt.msg.extraRemoved', { term: t }));
             });
+            chip.appendChild(x);
           }
           pushBox.appendChild(chip);
         });
@@ -880,18 +991,21 @@
     if (!list) return;
     const arr = settings.spamAppeals || [];
     if ($('appeals-count')) $('appeals-count').textContent = arr.length;
-    list.innerHTML = '';
-    if (!arr.length) { list.innerHTML = '<div class="empty">还没有申诉过的评论</div>'; return; }
+    list.textContent = '';
+    if (!arr.length) { list.appendChild(makeEmpty(_t('opt.msg.appealsEmpty'))); return; }
     arr.slice().reverse().forEach((text, revIdx) => {
       const realIdx = arr.length - 1 - revIdx;
-      const row = document.createElement('div');
-      row.className = 'recent-row';
-      row.innerHTML = '<div class="recent-main"><div class="recent-title">' + escapeHtml(text) + '</div></div>' +
-        '<button class="btn mini" type="button">移除</button>';
-      row.querySelector('button').addEventListener('click', () => {
+      const row = makeEl('div', 'recent-row');
+      const main = makeEl('div', 'recent-main');
+      main.appendChild(makeEl('div', 'recent-title', text));
+      const btn = makeEl('button', 'btn mini', _t('common.remove'));
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
         settings.spamAppeals.splice(realIdx, 1);
-        saveAndRender('✅ 已移除申诉样本');
+        saveAndRender(_t('opt.msg.appealRemoved'));
       });
+      row.appendChild(main);
+      row.appendChild(btn);
       list.appendChild(row);
     });
   }
@@ -899,12 +1013,12 @@
   function rebuildInterest() {
     const status = $('interest-status');
     if (!InterestML) {
-      if (status) status.textContent = 'ML 模块未加载';
+      if (status) status.textContent = _t('opt.msg.mlMissing');
       return;
     }
     const log = settings.watchLog || [];
     if (log.length < 6) {
-      if (status) status.textContent = '至少需要 6 条观看记录（当前 ' + log.length + ' 条）';
+      if (status) status.textContent = _t('opt.msg.needMoreSamples', { count: log.length });
       return;
     }
     try {
@@ -913,7 +1027,7 @@
       }));
       const built = InterestML.buildProfile(log, { negatives });
       if (!built || !built.ok || !built.profile) {
-        if (status) status.textContent = '训练失败：' + ((built && built.error) || '未知错误');
+        if (status) status.textContent = _t('opt.msg.trainFailed', { error: (built && built.error) || _t('common.unknownError') });
         return;
       }
       const profile = built.profile;
@@ -921,10 +1035,10 @@
       profile.updatedAt = Date.now();
       const custom = settings.interestCustomClusters || [];
       settings.interestModel = custom.length ? InterestML.mergeCustomClusters(profile, custom) : profile;
-      saveAndRender('✅ 兴趣模型已重新训练（' + (settings.interestModel.clusters || []).length + ' 簇）');
-      if (status) status.textContent = '已训练完成';
+      saveAndRender(_t('opt.msg.trainedToast', { count: (settings.interestModel.clusters || []).length }));
+      if (status) status.textContent = _t('opt.msg.trained');
     } catch (e) {
-      if (status) status.textContent = '训练失败：' + e.message;
+      if (status) status.textContent = _t('opt.msg.trainFailed', { error: e.message });
     }
   }
 
@@ -938,19 +1052,19 @@
       params: Object.assign({}, DEFAULT_ENH_PARAMS, presetObj)
     });
     fillEnhancerForm();
-    saveAndRender(key === 'off' ? '已关闭画质增强' : '✅ 已切换预设：' + key);
+    saveAndRender(key === 'off' ? _t('opt.msg.enhOff') : _t('opt.msg.enhPresetSwitched', { preset: key }));
   }
 
   // ============ 事件绑定 ============
   function bindEvents() {
-    on('opt-enabled', 'change', (e) => { settings.enabled = e.target.checked; saveAndRender(e.target.checked ? '✅ 已启用' : '已关闭过滤'); });
+    on('opt-enabled', 'change', (e) => { settings.enabled = e.target.checked; saveAndRender(e.target.checked ? _t('opt.msg.filterOn') : _t('opt.msg.filterOff')); });
     on('opt-related', 'change', (e) => { settings.hideRelated = e.target.checked; saveAndRender(); });
     on('opt-mark', 'change', (e) => { settings.markFav = e.target.checked; saveAndRender(); });
     on('opt-suppress', 'change', (e) => { settings.dislikeSuppress = e.target.checked; saveAndRender(); });
     on('opt-hide-shorts', 'change', (e) => { settings.hideShorts = e.target.checked; saveAndRender(); });
     on('opt-hide-black', 'change', (e) => { settings.hideBlack = e.target.checked; saveAndRender(); });
     on('opt-hide-title', 'change', (e) => { settings.hideTitleBlock = e.target.checked; saveAndRender(); });
-    on('opt-hide-politics', 'change', (e) => { settings.hidePolitics = e.target.checked; saveAndRender(e.target.checked ? '✅ 已开启建政屏蔽' : '已关闭建政屏蔽'); });
+    on('opt-hide-politics', 'change', (e) => { settings.hidePolitics = e.target.checked; saveAndRender(e.target.checked ? _t('opt.msg.politicsOn') : _t('opt.msg.politicsOff')); });
     on('opt-hide-dis', 'change', (e) => { settings.hideDis = e.target.checked; saveAndRender(); });
 
     on('title-add', 'click', () => addFromInput('title-input', 'titleBlockKeywords'));
@@ -969,46 +1083,46 @@
         if (!key) settings.favWeights[w] = 4;
       });
       input.value = '';
-      saveAndRender('✅ 已添加喜欢标签');
+      saveAndRender(_t('opt.msg.favAddedToast'));
     });
     on('fav-input', 'keydown', (e) => { if (e.key === 'Enter') $('fav-add').click(); });
 
     on('title-clear', 'click', () => {
-      if (!(settings.titleBlockKeywords || []).length || !confirm('清空全部标题关键词？')) return;
+      if (!(settings.titleBlockKeywords || []).length || !confirm(_t('opt.msg.confirmClearKw'))) return;
       settings.titleBlockKeywords = []; settings.titleTypoIgnored = [];
-      saveAndRender('✅ 已清空');
+      saveAndRender(_t('opt.msg.cleared'));
     });
     on('channel-clear', 'click', () => {
-      if (!(settings.blockChannels || []).length || !confirm('清空全部屏蔽频道？')) return;
+      if (!(settings.blockChannels || []).length || !confirm(_t('opt.msg.confirmClearCh'))) return;
       settings.blockChannels = [];
-      saveAndRender('✅ 已清空');
+      saveAndRender(_t('opt.msg.cleared'));
     });
     on('topic-clear', 'click', () => {
-      if (!Object.keys(settings.dislikeTopics || {}).length || !confirm('清空不感兴趣的学习记录？')) return;
+      if (!Object.keys(settings.dislikeTopics || {}).length || !confirm(_t('opt.msg.confirmClearTopics'))) return;
       settings.dislikeTopics = {}; settings.dislikeChannels = {};
       settings.recentActions = []; settings.suggestedKeywords = [];
-      saveAndRender('✅ 已清空学习记录');
+      saveAndRender(_t('opt.msg.topicsCleared'));
     });
     on('dtag-clear', 'click', () => {
-      if (!Object.keys(settings.dislikeTags || {}).length || !confirm('清空视频标签记录？')) return;
+      if (!Object.keys(settings.dislikeTags || {}).length || !confirm(_t('opt.msg.confirmClearDTags'))) return;
       settings.dislikeTags = {};
-      saveAndRender('✅ 已清空视频标签');
+      saveAndRender(_t('opt.msg.dtagsCleared'));
     });
     on('sug-accept-all', 'click', () => {
       if (!(settings.suggestedKeywords || []).length) return;
       settings.titleBlockKeywords = [...new Set([...(settings.titleBlockKeywords || []), ...settings.suggestedKeywords])];
       settings.suggestedKeywords = [];
-      saveAndRender('✅ 已全部采纳为屏蔽词');
+      saveAndRender(_t('opt.msg.sugAcceptedAll'));
     });
-    on('sug-clear', 'click', () => { settings.suggestedKeywords = []; saveAndRender('✅ 已清空建议'); });
+    on('sug-clear', 'click', () => { settings.suggestedKeywords = []; saveAndRender(_t('opt.msg.sugCleared')); });
     on('recent-undo-last', 'click', () => {
       const list = settings.recentActions || [];
       if (list.length) undo(list[list.length - 1].id);
     });
     on('recent-clear', 'click', () => {
-      if (!(settings.recentActions || []).length || !confirm('清空最近操作记录？')) return;
+      if (!(settings.recentActions || []).length || !confirm(_t('opt.msg.confirmClearRecent'))) return;
       settings.recentActions = [];
-      saveAndRender('✅ 已清空记录');
+      saveAndRender(_t('opt.msg.recentCleared'));
     });
 
     // 兴趣聚类事件
@@ -1019,12 +1133,12 @@
       if ($('interest-threshold-val')) $('interest-threshold-val').textContent = String(v);
       settings.interestMinScore = v / 100;
     });
-    on('interest-threshold', 'change', () => saveAndRender('✅ 阈值已更新'));
+    on('interest-threshold', 'change', () => saveAndRender(_t('opt.msg.thresholdUpdated')));
     on('interest-rebuild', 'click', rebuildInterest);
     on('interest-clear', 'click', () => {
-      if (!confirm('清空全部观看语料与兴趣模型？')) return;
+      if (!confirm(_t('opt.msg.confirmClearInterest'))) return;
       settings.watchLog = []; settings.interestModel = null; settings.exploreStats = {};
-      saveAndRender('✅ 已清空语料与模型');
+      saveAndRender(_t('opt.msg.interestCleared'));
     });
     on('interest-custom-add', 'click', () => {
       const name = ($('interest-custom-name').value || '').trim();
@@ -1032,18 +1146,18 @@
       const terms = rawTerms.split(/[,，;；]+/).map(s => s.trim()).filter(s => s.length >= 2);
       const st = $('interest-custom-status');
       if (!name || !terms.length) {
-        if (st) st.textContent = '请填写簇名和至少一个 ≥2 字的词条';
+        if (st) st.textContent = _t('opt.msg.customNeedFields');
         return;
       }
       settings.interestCustomClusters.push({ id: 'c-' + Date.now().toString(36), name, terms });
       $('interest-custom-name').value = '';
       $('interest-custom-terms').value = '';
-      if (st) st.textContent = '已新建「' + name + '」';
-      saveAndRender('✅ 已新建手动兴趣簇');
+      if (st) st.textContent = _t('opt.msg.customCreated', { name });
+      saveAndRender(_t('opt.msg.customCreatedToast'));
     });
     on('interest-hidden-restore-all', 'click', () => {
       settings.interestHidden = [];
-      saveAndRender('✅ 已恢复全部兴趣簇');
+      saveAndRender(_t('opt.msg.allClustersRestored'));
     });
     on('interest-push-add-btn', 'click', () => {
       const input = $('interest-push-add');
@@ -1051,7 +1165,7 @@
       if (v.length < 2) return;
       if (!settings.interestExtra.some(e => norm(e) === norm(v))) settings.interestExtra.push(v);
       input.value = '';
-      saveAndRender('✅ 已添加推送词条');
+      saveAndRender(_t('opt.msg.pushAdded'));
     });
 
     // 本地洞察事件
@@ -1061,7 +1175,7 @@
       if ($('opt-spam-fold-val')) $('opt-spam-fold-val').textContent = v + '%';
       settings.insight.spamFoldAt = v / 100;
     });
-    on('opt-spam-fold', 'change', () => saveAndRender('✅ 阈值已更新'));
+    on('opt-spam-fold', 'change', () => saveAndRender(_t('opt.msg.thresholdUpdated')));
     on('opt-summary', 'change', (e) => { settings.insight.summary = e.target.checked; saveAndRender(); });
     on('opt-frame-type', 'change', (e) => { settings.insight.frameType = e.target.checked; saveAndRender(); });
     on('opt-explore', 'input', (e) => {
@@ -1069,11 +1183,11 @@
       if ($('opt-explore-val')) $('opt-explore-val').textContent = v + '%';
       settings.insight.explore = v / 100;
     });
-    on('opt-explore', 'change', () => saveAndRender('✅ 探索比例已更新'));
+    on('opt-explore', 'change', () => saveAndRender(_t('opt.msg.exploreUpdated')));
     on('insight-appeals-clear', 'click', () => {
-      if (!(settings.spamAppeals || []).length || !confirm('清空全部申诉样本？')) return;
+      if (!(settings.spamAppeals || []).length || !confirm(_t('opt.msg.confirmClearAppeals'))) return;
       settings.spamAppeals = [];
-      saveAndRender('✅ 已清空申诉样本');
+      saveAndRender(_t('opt.msg.appealsCleared'));
     });
 
     // 画质增强事件
@@ -1084,7 +1198,7 @@
         return;
       }
       fillEnhancerForm();
-      saveAndRender(e.target.checked ? '✅ 已启用画质增强' : '已关闭画质增强');
+      saveAndRender(e.target.checked ? _t('opt.msg.enhOn') : _t('opt.msg.enhOff'));
     });
     on('enh-auto-brightness', 'change', (e) => { settings.enhancer.autoBrightness = e.target.checked; saveAndRender(); });
     on('enh-dither', 'change', (e) => { settings.enhancer.params.dither = e.target.checked ? 1 : 0; saveAndRender(); });
@@ -1096,7 +1210,7 @@
     on('enh-reset', 'click', () => {
       settings.enhancer.params = Object.assign({}, DEFAULT_ENH_PARAMS);
       fillEnhancerForm();
-      saveAndRender('✅ 已恢复画质默认参数');
+      saveAndRender(_t('opt.msg.enhReset'));
     });
 
     document.querySelectorAll('#enh-preset-row .preset').forEach(btn => {
@@ -1114,7 +1228,7 @@
     });
 
     // 免 Key 谷歌自动翻译事件
-    on('tr-enabled', 'change', (e) => { settings.translate.enabled = e.target.checked; saveAndRender('✅ 自动谷歌翻译已' + (e.target.checked ? '开启' : '关闭')); });
+    on('tr-enabled', 'change', (e) => { settings.translate.enabled = e.target.checked; saveAndRender(e.target.checked ? _t('opt.msg.trEnabled') : _t('opt.msg.trDisabled')); });
     on('tr-titles', 'change', (e) => { settings.translate.translateTitles = e.target.checked; saveAndRender(); });
     on('tr-comments', 'change', (e) => { settings.translate.translateComments = e.target.checked; saveAndRender(); });
     on('tr-desc', 'change', (e) => { settings.translate.translateDesc = e.target.checked; saveAndRender(); });
@@ -1123,44 +1237,43 @@
     on('tr-bilingual', 'change', (e) => { settings.translate.bilingual = e.target.checked; saveAndRender(); });
 
     // 本机离线 Whisper 事件
-    on('sub-engine', 'change', (e) => { settings.subtitle.engine = e.target.value; saveAndRender('✅ 字幕引擎策略已更新'); });
+    on('sub-engine', 'change', (e) => { settings.subtitle.engine = e.target.value; saveAndRender(_t('opt.msg.engineUpdated')); });
     on('sub-local-asr-enabled', 'change', (e) => { settings.subtitle.localAsrEnabled = e.target.checked; saveAndRender(); });
     on('sub-auto-local-asr', 'change', (e) => { settings.subtitle.autoLocalAsr = e.target.checked; saveAndRender(); });
     on('sub-local-asr-url', 'change', (e) => {
       const val = String(e.target.value || '').trim() || 'http://127.0.0.1:8091';
       settings.subtitle.localAsrUrl = val;
-      saveAndRender('✅ 本机 Whisper 地址已保存');
+      saveAndRender(_t('opt.msg.asrUrlSaved'));
     });
     on('sub-test-asr', 'click', async () => {
       const st = $('sub-test-asr-status');
       const endpoint = String(($('sub-local-asr-url') && $('sub-local-asr-url').value) || 'http://127.0.0.1:8091').trim();
-      if (st) { st.textContent = '检测中…'; st.style.color = ''; }
+      if (st) { st.textContent = _t('opt.msg.testing'); st.style.color = ''; }
       const resp = await send({ type: 'testLocalAsr', endpoint });
       if (resp && resp.ok) {
-        if (st) { st.textContent = '✅ 已连接本机 Whisper（HTTP ' + (resp.status || 200) + '）'; st.style.color = '#4ade80'; }
+        if (st) { st.textContent = _t('opt.msg.asrConnected', { status: resp.status || 200 }); st.style.color = '#4ade80'; }
       } else {
-        if (st) { st.textContent = '❌ 未连接：' + ((resp && resp.error) || '请先启动 tools/local-whisper-server.py'); st.style.color = '#ff6b6b'; }
+        if (st) { st.textContent = _t('opt.msg.asrFailed', { error: (resp && resp.error) || _t('opt.msg.asrStartHint') }); st.style.color = '#ff6b6b'; }
       }
     });
 
     // AI 烤肉字幕事件
     on('sub-api-key-toggle', 'click', () => {
       const inp = $('sub-api-key');
-      const btn = $('sub-api-key-toggle');
-      if (!inp || !btn) return;
+      if (!inp) return;
       const show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
-      btn.textContent = show ? '隐藏' : '显示';
+      syncApiKeyToggleLabel();
     });
     on('sub-api-key', 'change', (e) => {
       settings.subtitle.apiKey = String(e.target.value || '').trim();
-      saveAndRender('✅ API Key 已保存');
+      saveAndRender(_t('opt.msg.apiKeySaved'));
     });
     on('sub-base-url', 'change', async (e) => {
       const val = String(e.target.value || '').trim() || DEFAULT_SUBTITLE.baseUrl;
       await ensureHostPermission(val);
       settings.subtitle.baseUrl = val;
-      saveAndRender('✅ Base URL 已保存');
+      saveAndRender(_t('opt.msg.baseUrlSaved'));
     });
     on('sub-model', 'change', (e) => {
       const custom = $('sub-model-custom');
@@ -1170,23 +1283,23 @@
       }
       if (custom) custom.style.display = 'none';
       settings.subtitle.model = e.target.value;
-      saveAndRender('✅ 模型已切换');
+      saveAndRender(_t('opt.msg.modelSwitched'));
     });
     on('sub-model-custom', 'change', (e) => {
       const val = String(e.target.value || '').trim();
       if (!val) return;
       settings.subtitle.model = val;
-      saveAndRender('✅ 自定义模型已保存');
+      saveAndRender(_t('opt.msg.customModelSaved'));
     });
     on('sub-api-mode', 'change', (e) => { settings.subtitle.apiMode = e.target.value; saveAndRender(); });
     on('sub-enabled', 'change', (e) => { settings.subtitle.enabled = e.target.checked; saveAndRender(); });
     on('sub-display-mode', 'change', (e) => { settings.subtitle.displayMode = e.target.value; saveAndRender(); });
-    on('sub-style-mode', 'change', (e) => { settings.subtitle.styleMode = e.target.value; saveAndRender('✅ 翻译风格已更新'); });
+    on('sub-style-mode', 'change', (e) => { settings.subtitle.styleMode = e.target.value; saveAndRender(_t('opt.msg.styleUpdated')); });
     on('sub-custom-glossary', 'input', (e) => { updateCorpusStatsUI(e.target.value); });
     on('sub-custom-glossary', 'change', (e) => {
       settings.subtitle.customGlossary = String(e.target.value || '');
       updateCorpusStatsUI(settings.subtitle.customGlossary);
-      saveAndRender('✅ 自定义术语词典已保存');
+      saveAndRender(_t('opt.msg.glossarySaved'));
     });
     on('sub-segment-sec', 'change', (e) => {
       const v = Math.max(60, Math.min(900, Math.round(Number(e.target.value) || 300)));
@@ -1215,23 +1328,23 @@
       const model = readSubtitleModel();
       const apiMode = ($('sub-api-mode') && $('sub-api-mode').value) || 'auto';
       if (!apiKey) {
-        if (st) { st.textContent = '⚠ 请先填写 API Key'; st.style.color = '#ff6b6b'; }
+        if (st) { st.textContent = _t('opt.msg.needApiKey'); st.style.color = '#ff6b6b'; }
         return;
       }
       await ensureHostPermission(baseUrl);
-      if (st) { st.textContent = '连接测试中…'; st.style.color = ''; }
+      if (st) { st.textContent = _t('opt.msg.testingApi'); st.style.color = ''; }
       const resp = await send({ type: 'testGeminiApi', apiKey, baseUrl, model, apiMode });
       if (resp && resp.ok) {
-        if (st) { st.textContent = '✅ 连接成功（' + (resp.endpointUsed || apiMode) + '）'; st.style.color = '#4ade80'; }
+        if (st) { st.textContent = _t('opt.msg.apiConnected', { endpoint: resp.endpointUsed || apiMode }); st.style.color = '#4ade80'; }
       } else {
-        if (st) { st.textContent = '❌ 失败：' + ((resp && resp.error) || '无响应'); st.style.color = '#ff6b6b'; }
+        if (st) { st.textContent = _t('opt.msg.apiFailed', { error: (resp && resp.error) || _t('opt.msg.noResponse') }); st.style.color = '#ff6b6b'; }
       }
     });
     on('sub-cache-clear', 'click', async () => {
-      if (!confirm('清空全部本地熟肉字幕缓存？')) return;
+      if (!confirm(_t('opt.msg.confirmClearCache'))) return;
       await send({ type: 'clearSubtitleCache' });
       renderSubtitleCache();
-      showStatus('✅ 已清空字幕缓存');
+      showStatus(_t('opt.msg.cacheCleared'));
     });
 
     // 导入 / 导出
@@ -1240,10 +1353,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'youtube-optimizer-backup-v2.0.0.json';
+      a.download = 'youtube-optimizer-backup-v2.5.0.json';
       a.click();
       URL.revokeObjectURL(url);
-      if ($('data-status')) $('data-status').textContent = '✅ 已导出配置备份';
+      if ($('data-status')) $('data-status').textContent = _t('opt.msg.exported');
     });
     on('import-config', 'click', () => { const fi = $('import-file-input'); if (fi) fi.click(); });
     on('import-prefs-only', 'click', () => { const fi = $('import-prefs-input'); if (fi) fi.click(); });
@@ -1259,15 +1372,18 @@
           fillForm();
           renderAll();
           const c = res.counts || {};
-          const msg = '✅ 已仅导入喜好偏好（忽略全部屏蔽与不喜欢项）：喜欢 ' + (c.favTags || 0) +
-            ' · 推送词 ' + (c.interestExtra || 0) + ' · 正向语料 ' + (c.watchLog || 0);
+          const msg = _t('opt.msg.prefsImported', {
+            fav: c.favTags || 0,
+            extra: c.interestExtra || 0,
+            watch: c.watchLog || 0
+          });
           showStatus(msg);
           if (st) st.textContent = msg;
         } else {
-          if (st) st.textContent = '⚠ 导入失败：' + ((res && res.error) || '后台未响应');
+          if (st) st.textContent = _t('opt.msg.importFailed', { error: (res && res.error) || _t('opt.msg.bgNoResponse') });
         }
       } catch (err) {
-        if (st) st.textContent = '⚠ 导入失败：' + err.message;
+        if (st) st.textContent = _t('opt.msg.importFailed', { error: err.message });
       }
       e.target.value = '';
     });
@@ -1281,22 +1397,22 @@
           const parsed = JSON.parse(text);
           settings = ensureShape(parsed);
           fillForm();
-          await saveAndRender('✅ 已导入完整配置');
-          if (st) st.textContent = '✅ 已导入 JSON 配置';
+          await saveAndRender(_t('opt.msg.configImported'));
+          if (st) st.textContent = _t('opt.msg.jsonImported');
         } else {
           const lines = text.split(/\r?\n/).map(s => s.split(',')[0].trim()).filter(Boolean);
           const seen = new Set(settings.blockChannels.map(norm));
           lines.forEach(c => { if (!seen.has(norm(c))) { settings.blockChannels.push(c); seen.add(norm(c)); } });
-          await saveAndRender('✅ 已导入 ' + lines.length + ' 条频道');
-          if (st) st.textContent = '✅ 已从文本导入 ' + lines.length + ' 条频道';
+          await saveAndRender(_t('opt.msg.channelsImported', { count: lines.length }));
+          if (st) st.textContent = _t('opt.msg.channelsImportedTxt', { count: lines.length });
         }
       } catch (err) {
-        if (st) st.textContent = '⚠ 导入失败：' + err.message;
+        if (st) st.textContent = _t('opt.msg.importFailed', { error: err.message });
       }
       e.target.value = '';
     });
 
-    on('save-all', 'click', async () => { await save(); showStatus('✅ 已保存'); });
+    on('save-all', 'click', async () => { await save(); showStatus(_t('opt.msg.saved')); });
   }
 
   function bindStorageSync() {

@@ -57,6 +57,23 @@
     ? self.YtPageTranslate
     : (typeof window !== 'undefined' && window.YtPageTranslate ? window.YtPageTranslate : null);
 
+  function getI18n() {
+    if (typeof globalThis !== 'undefined' && globalThis.XI18N) return globalThis.XI18N;
+    if (typeof self !== 'undefined' && self.XI18N) return self.XI18N;
+    if (typeof window !== 'undefined' && window.XI18N) return window.XI18N;
+    return null;
+  }
+
+  function _t(key, params, fallback) {
+    const i18n = getI18n();
+    if (i18n && typeof i18n.t === 'function') return i18n.t(key, params);
+    let s = fallback != null ? String(fallback) : key;
+    if (params && typeof params === 'object') {
+      s = s.replace(/\{(\w+)\}/g, (m, k) => (Object.prototype.hasOwnProperty.call(params, k) && params[k] != null ? String(params[k]) : m));
+    }
+    return s;
+  }
+
   let settings = null;
   const processed = new WeakSet();
   const hiddenCards = new Set();
@@ -568,8 +585,8 @@
     ensureRelative(card);
     const badge = document.createElement('span');
     badge.className = 'ytopt-badge';
-    badge.textContent = '❤ 为你推荐';
-    if (favWeight) badge.title = '喜欢的标签权重 ' + favWeight;
+    badge.textContent = _t('card.favBadge', null, '❤ 为你推荐');
+    if (favWeight) badge.title = _t('card.favBadgeTitle', { weight: favWeight }, '喜欢的标签权重 ' + favWeight);
     card.appendChild(badge);
   }
 
@@ -626,7 +643,7 @@
           const badge = document.createElement('span');
           badge.className = 'ytopt-badge-interest';
           badge.textContent = '🎯 ' + String(hits[0]).slice(0, 10);
-          badge.title = '命中兴趣词条：' + hits.slice(0, 4).join('、');
+          badge.title = _t('card.interestTermTitle', { terms: hits.slice(0, 4).join('、') }, '命中兴趣词条：' + hits.slice(0, 4).join('、'));
           card.appendChild(badge);
           return;
         }
@@ -654,8 +671,9 @@
         ensureRelative(card);
         const badge = document.createElement('span');
         badge.className = 'ytopt-badge-explore';
-        badge.textContent = '🧭 探索';
-        badge.title = '冷门兴趣探索簇 #' + sc.cluster + (sc.label ? '（' + sc.label + '）' : '');
+        badge.textContent = _t('card.exploreBadge', null, '🧭 探索');
+        const labelPart = sc.label ? _t('card.exploreLabelWrap', { label: sc.label }, '（' + sc.label + '）') : '';
+        badge.title = _t('card.exploreBadgeTitle', { cluster: sc.cluster, label: labelPart }, '冷门兴趣探索簇 #' + sc.cluster + labelPart);
         card.appendChild(badge);
         card.setAttribute('data-ytopt-explore-cluster', String(sc.cluster));
         bumpExploreStat(sc.cluster, 'n');
@@ -668,10 +686,10 @@
       const pct = Math.round(sc.score * 100);
       const badge = document.createElement('span');
       badge.className = 'ytopt-badge-interest';
-      badge.textContent = '🎯 兴趣 ' + pct + '%';
+      badge.textContent = _t('card.interestBadge', { pct }, '🎯 兴趣 ' + pct + '%');
       const detail = [];
-      if (sc.label) detail.push('簇：' + sc.label);
-      if (Array.isArray(sc.terms) && sc.terms.length) detail.push('词：' + sc.terms.slice(0, 4).join('、'));
+      if (sc.label) detail.push(_t('card.interestCluster', { label: sc.label }, '簇：' + sc.label));
+      if (Array.isArray(sc.terms) && sc.terms.length) detail.push(_t('card.interestTerms', { terms: sc.terms.slice(0, 4).join('、') }, '词：' + sc.terms.slice(0, 4).join('、')));
       if (detail.length) badge.title = detail.join(' · ');
       card.appendChild(badge);
     }
@@ -993,9 +1011,9 @@
     });
 
     const bits = [];
-    if (learned.length) bits.push('已记主题：' + learned.slice(0, 3).join('、'));
-    if (info.channel) bits.push('频道 ×' + settings.dislikeChannels[info.channel]);
-    return { action, learned, suggestions, text: bits.join('；') || '已记录不感兴趣' };
+    if (learned.length) bits.push(_t('toast.learnTopics', { words: learned.slice(0, 3).join('、') }, '已记主题：' + learned.slice(0, 3).join('、')));
+    if (info.channel) bits.push(_t('toast.learnChannel', { count: settings.dislikeChannels[info.channel] }, '频道 ×' + settings.dislikeChannels[info.channel]));
+    return { action, learned, suggestions, text: bits.join('；') || _t('toast.learnDefault', null, '已记录不感兴趣') };
   }
 
   const COMMON_STOP = new Set(['the', 'and', 'for', 'you', 'your', 'this', 'that', 'with', 'from',
@@ -1205,29 +1223,29 @@
       try { res = Insight.scoreComment(text, { foldAt, appealWords }); } catch (e) { return; }
       if (!res || !res.fold) return;
 
-      const reason = (res.hits || []).filter(h => h.weight > 0).map(h => h.note).slice(0, 2).join('、') || '可疑特征';
+      const reason = (res.hits || []).filter(h => h.weight > 0).map(h => h.note).slice(0, 2).join('、') || _t('card.spamDefaultReason', null, '可疑特征');
       const pct = Math.round(res.score * 100);
       bodyEl.classList.add('ytopt-comment-body-hidden');
 
       const bar = document.createElement('div');
       bar.className = 'ytopt-spam-fold';
       const label = document.createElement('span');
-      label.textContent = '🚫 疑似广告/刷屏（' + reason + '，' + pct + '%）已折叠';
+      label.textContent = _t('card.spamLabel', { reason, pct }, '🚫 疑似广告/刷屏（' + reason + '，' + pct + '%）已折叠');
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.setAttribute('data-act', 'toggle');
-      toggleBtn.textContent = '展开';
+      toggleBtn.textContent = _t('common.expand', null, '展开');
       const appealBtn = document.createElement('button');
       appealBtn.type = 'button';
       appealBtn.setAttribute('data-act', 'appeal');
-      appealBtn.textContent = '不是广告';
+      appealBtn.textContent = _t('card.spamAppeal', null, '不是广告');
       bar.appendChild(label);
       bar.appendChild(toggleBtn);
       bar.appendChild(appealBtn);
 
       toggleBtn.addEventListener('click', (e) => {
         const hidden = bodyEl.classList.toggle('ytopt-comment-body-hidden');
-        e.target.textContent = hidden ? '展开' : '收起';
+        e.target.textContent = hidden ? _t('common.expand', null, '展开') : _t('common.collapse', null, '收起');
       });
       appealBtn.addEventListener('click', async () => {
         bodyEl.classList.remove('ytopt-comment-body-hidden');
@@ -1236,7 +1254,7 @@
         if (!Array.isArray(settings.spamAppeals)) settings.spamAppeals = [];
         if (!settings.spamAppeals.includes(text)) settings.spamAppeals.push(text);
         appealWordsCache = null;
-        showToast('已标记为正常评论，后续不再折叠');
+        showToast(_t('toast.spamAppealed', null, '已标记为正常评论，后续不再折叠'));
       });
       bodyEl.insertAdjacentElement('beforebegin', bar);
     });
@@ -1325,11 +1343,11 @@
     const head = document.createElement('div');
     head.className = 'ytopt-sum-head';
     const headTitle = document.createElement('span');
-    headTitle.textContent = '🧠 本机速览';
+    headTitle.textContent = _t('card.summaryTitle', null, '🧠 本机速览');
     const toggleBtn = document.createElement('button');
     toggleBtn.type = 'button';
     toggleBtn.className = 'ytopt-sum-toggle';
-    toggleBtn.textContent = '收起';
+    toggleBtn.textContent = _t('common.collapse', null, '收起');
     head.appendChild(headTitle);
     head.appendChild(toggleBtn);
 
@@ -1359,7 +1377,7 @@
     if (simVideos && simVideos.ok && simVideos.items.length) {
       const sub = document.createElement('div');
       sub.className = 'ytopt-sum-sub';
-      sub.textContent = '相似观看';
+      sub.textContent = _t('card.summarySimVideos', null, '相似观看');
       body.appendChild(sub);
 
       const ul = document.createElement('ul');
@@ -1381,7 +1399,7 @@
     if (simUps && simUps.ok && simUps.items.length) {
       const sub = document.createElement('div');
       sub.className = 'ytopt-sum-sub';
-      sub.textContent = '相似频道';
+      sub.textContent = _t('card.summarySimChannels', null, '相似频道');
       body.appendChild(sub);
 
       const tagsDiv = document.createElement('div');
@@ -1404,7 +1422,7 @@
 
     toggleBtn.addEventListener('click', (e) => {
       const collapsed = card.classList.toggle('collapsed');
-      e.target.textContent = collapsed ? '展开' : '收起';
+      e.target.textContent = collapsed ? _t('common.expand', null, '展开') : _t('common.collapse', null, '收起');
     });
     host.insertAdjacentElement('afterbegin', card);
   }
@@ -1422,17 +1440,17 @@
     const btn = document.createElement('button');
     btn.className = 'ytopt-dislike';
     btn.type = 'button';
-    btn.title = '不感兴趣（YouTube 优化助手）';
+    btn.title = _t('card.dislikeTitle', null, '不感兴趣（YouTube 优化助手）');
     btn.textContent = '✕';
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       const info = extractInfo(card);
-      if (!info) { showToast('没认出这条视频的标题'); return; }
+      if (!info) { showToast(_t('toast.noTitle', null, '没认出这条视频的标题')); return; }
       dismissedKeys.add(info.key || info.title);
       const r = learnDislike(info);
       hideCard(card, 'manual');
-      showToast('已记录不感兴趣：' + (r ? r.text : ''));
+      showToast(_t('toast.disliked', { text: r ? r.text : '' }, '已记录不感兴趣：' + (r ? r.text : '')));
       updatePanel();
     });
     card.appendChild(btn);
@@ -1454,13 +1472,35 @@
     set('ytopt-topic-count', Object.keys((settings && settings.dislikeTopics) || {}).length);
     set('ytopt-channel-count', ((settings && settings.blockChannels) || []).length);
 
+    const titleTextEl = panel.querySelector('#ytopt-panel-title-text');
+    if (titleTextEl) {
+      try {
+        const ver = chrome.runtime.getManifest().version;
+        titleTextEl.textContent = _t('panel.titleVer', { version: ver }, 'YT 优化 v' + ver);
+      } catch (e) {
+        titleTextEl.textContent = _t('panel.title', null, 'YT 优化');
+      }
+    }
+    const countSpan = panel.querySelector('.ytopt-panel-count');
+    if (countSpan && countSpan.setAttribute) {
+      countSpan.setAttribute('data-paused-label', _t('panel.pausedSuffix', null, ' · 暂停'));
+    }
+
     const sw = panel.querySelector('#ytopt-enabled');
     if (sw) sw.checked = !!(settings && settings.enabled);
     const enhSw = panel.querySelector('#ytopt-enh-enabled');
     const enh = (settings && settings.enhancer) || {};
     if (enhSw) enhSw.checked = !!enh.enabled;
+    const enhPresetKeyMap = {
+      off: 'preset.off.short',
+      repair: 'preset.repair.short',
+      dolby: 'preset.dolby.short',
+      ai: 'preset.ai.short'
+    };
     panel.querySelectorAll('.ytopt-enh-pill[data-preset]').forEach(btn => {
-      btn.classList.toggle('active', !!enh.enabled && enh.preset === btn.getAttribute('data-preset'));
+      const pKey = btn.getAttribute('data-preset');
+      btn.classList.toggle('active', !!enh.enabled && enh.preset === pKey);
+      if (enhPresetKeyMap[pKey]) btn.textContent = _t(enhPresetKeyMap[pKey]);
     });
     panel.classList.toggle('ytopt-paused', pausedUntilNav);
     panel.classList.toggle('ytopt-disabled', !(settings && settings.enabled));
@@ -1471,11 +1511,11 @@
       if (st.active && st.canvasWidth > 0) {
         enhInfoEl.textContent = st.canvasWidth + '×' + st.canvasHeight + ' · ' + st.preset;
       } else if (st.drmBlocked) {
-        enhInfoEl.textContent = 'DRM 已停用';
+        enhInfoEl.textContent = _t('panel.enhDrmOff', null, 'DRM 已停用');
       } else if (enh.enabled && !st.onWatchPage) {
-        enhInfoEl.textContent = '视频页自动生效';
+        enhInfoEl.textContent = _t('panel.enhWatchAuto', null, '视频页自动生效');
       } else {
-        enhInfoEl.textContent = enh.enabled ? '待就绪' : '已关闭';
+        enhInfoEl.textContent = enh.enabled ? _t('panel.enhPending', null, '待就绪') : _t('panel.enhOff', null, '已关闭');
       }
     }
 
@@ -1488,54 +1528,66 @@
     if (SubtitleRoast) {
       const sst = SubtitleRoast.getStatus();
       const pst = PageTranslate ? PageTranslate.getStatus() : null;
-      const modeLabel = sst.displayMode === 'zh' ? '仅中文' : (sst.displayMode === 'off' ? '已隐' : '双语');
+      const modeLabel = sst.displayMode === 'zh'
+        ? _t('display.zh', null, '仅中文')
+        : (sst.displayMode === 'off' ? _t('display.off', null, '已隐') : _t('display.bilingual', null, '双语'));
       subBtns.forEach(btn => {
         const act = btn.getAttribute('data-sub-act');
         if (act === 'full') {
           btn.classList.toggle('active', sst.mode === 'full');
-          btn.textContent = sst.mode === 'full' ? '停止' : '整片烤';
+          btn.textContent = sst.mode === 'full' ? _t('panel.subStop', null, '停止') : _t('panel.subFull', null, '整片烤');
         } else if (act === 'live') {
           btn.classList.toggle('active', sst.mode === 'live');
-          btn.textContent = sst.mode === 'live' ? '停同传' : '同传';
+          btn.textContent = sst.mode === 'live' ? _t('panel.subStopLive', null, '停同传') : _t('panel.subLive', null, '同传');
         } else if (act === 'display') {
           btn.textContent = modeLabel;
           btn.classList.toggle('active', sst.displayMode !== 'off');
         }
       });
       if (subInfoEl) {
-        const offTxt = sst.offsetSec ? (' · 偏移 ' + (sst.offsetSec > 0 ? '+' : '') + sst.offsetSec + 's') : '';
+        const offTxt = sst.offsetSec ? _t('panel.subOffset', { sign: sst.offsetSec > 0 ? '+' : '', sec: sst.offsetSec }, ' · 偏移 ' + (sst.offsetSec > 0 ? '+' : '') + sst.offsetSec + 's') : '';
         if (sst.progressText) subInfoEl.textContent = sst.progressText + offTxt;
         else if (!sst.onWatchPage) {
           subInfoEl.textContent = (pst && pst.translatedCount > 0)
-            ? ('已译 ' + pst.translatedCount + ' 处 · 视频页可烤肉')
-            : '视频页可用';
+            ? _t('panel.subWatchTranslated', { count: pst.translatedCount }, '已译 ' + pst.translatedCount + ' 处 · 视频页可烤肉')
+            : _t('panel.subWatchOnly', null, '视频页可用');
         } else if (sst.cueCount > 0) {
-          const srcLabel = sst.source === 'lrc' ? '歌词 '
-            : (sst.source === 'yt-cc' ? '自带字幕 '
-              : (sst.source === 'local-asr' ? '本机识别 ' : (sst.cached ? '缓存 ' : '')));
-          subInfoEl.textContent = srcLabel + sst.cueCount + ' 条' + offTxt;
+          const srcLabel = sst.source === 'lrc' ? _t('popup.sub.srcLrc', null, '歌词 ')
+            : (sst.source === 'yt-cc' ? _t('popup.sub.srcCc', null, '自带字幕 ')
+              : (sst.source === 'local-asr' ? _t('popup.sub.srcLocal', null, '本机识别 ') : (sst.cached ? _t('popup.sub.srcCached', null, '缓存 ') : '')));
+          subInfoEl.textContent = _t('popup.sub.cues', { src: srcLabel, count: sst.cueCount }, srcLabel + sst.cueCount + ' 条') + offTxt;
         } else if (pst && pst.captionState === 'loading') {
-          subInfoEl.textContent = '拉取自带字幕中…';
+          subInfoEl.textContent = _t('panel.subLoadingCc', null, '拉取自带字幕中…');
         } else if (pst && pst.captionState === 'lrc-loading') {
-          subInfoEl.textContent = '匹配免费同步歌词中…';
+          subInfoEl.textContent = _t('panel.subLoadingLrc', null, '匹配免费同步歌词中…');
         } else if (pst && pst.captionState === 'none') {
           subInfoEl.textContent = sst.engine === 'local'
-            ? '无内置字幕 · 点「搜歌词/整片烤」'
-            : (sst.hasApiKey ? '无内置字幕 · 点「整片烤」' : '无内置字幕 · 可「搜歌词」或填 Key');
+            ? _t('panel.subNoneLocal', null, '无内置字幕 · 点「搜歌词/整片烤」')
+            : (sst.hasApiKey ? _t('panel.subNoneKey', null, '无内置字幕 · 点「整片烤」') : _t('panel.subNoneNoKey', null, '无内置字幕 · 可「搜歌词」或填 Key'));
         } else if (pst && pst.translatedCount > 0) {
-          subInfoEl.textContent = '已译 ' + pst.translatedCount + ' 处' + (sst.engine === 'local' ? ' · 免 Key 就绪' : ' · 待烤肉');
+          subInfoEl.textContent = sst.engine === 'local'
+            ? _t('panel.subTranslatedLocal', { count: pst.translatedCount }, '已译 ' + pst.translatedCount + ' 处 · 免 Key 就绪')
+            : _t('panel.subTranslatedIdle', { count: pst.translatedCount }, '已译 ' + pst.translatedCount + ' 处 · 待烤肉');
         } else if (sst.engine === 'local') {
-          subInfoEl.textContent = '免 Key · 歌词/本机就绪';
+          subInfoEl.textContent = _t('panel.subLocalReady', null, '免 Key · 歌词/本机就绪');
         } else if (!sst.hasApiKey) {
-          subInfoEl.textContent = '可搜歌词 / 开启本机离线或填 Key';
+          subInfoEl.textContent = _t('panel.subNoKeyHint', null, '可搜歌词 / 开启本机离线或填 Key');
         } else {
-          subInfoEl.textContent = '待烤肉';
+          subInfoEl.textContent = _t('panel.subIdle', null, '待烤肉');
         }
       }
       const styleBtn = panel.querySelector('#ytopt-sub-style-btn');
       if (styleBtn) {
-        const smMap = { auto: '自动', acg: '二次元', song: '日曲', en: '英文', yue: '粤语', nan: '闽南', general: '通用' };
-        styleBtn.textContent = smMap[sst.styleMode] || '自动';
+        const smKeyMap = {
+          auto: 'style.auto.short',
+          acg: 'style.acg.short',
+          song: 'style.song.short',
+          en: 'style.en.short',
+          yue: 'style.yue.short',
+          nan: 'style.nan.short',
+          general: 'style.general.short'
+        };
+        styleBtn.textContent = _t(smKeyMap[sst.styleMode] || 'style.auto.short', null, '自动');
       }
     }
 
@@ -1545,10 +1597,12 @@
       if (selfCheckText) {
         diagEl.textContent = selfCheckText;
       } else if (last) {
-        diagEl.textContent = '最近学习：' + String(last.title || '').slice(0, 16) +
-          (last.words && last.words.length ? '（' + last.words.slice(0, 3).join('、') + '）' : '');
+        const wordsPart = (last.words && last.words.length)
+          ? _t('panel.diagWords', { words: last.words.slice(0, 3).join('、') }, '（' + last.words.slice(0, 3).join('、') + '）')
+          : '';
+        diagEl.textContent = _t('panel.diagLast', { title: String(last.title || '').slice(0, 16), words: wordsPart }, '最近学习：' + String(last.title || '').slice(0, 16) + wordsPart);
       } else {
-        diagEl.textContent = '还没有学习记录';
+        diagEl.textContent = _t('panel.diagEmpty', null, '还没有学习记录');
       }
     }
     const rec = panel.querySelector('#ytopt-record');
@@ -1565,13 +1619,16 @@
       params: res.params
     });
     savePatch({ enhancer: settings.enhancer });
-    showToast(res.enabled ? '画质增强已切到：' + preset : '已关闭画质增强');
+    showToast(res.enabled
+      ? _t('toast.enhSwitched', { preset }, '画质增强已切到：' + preset)
+      : _t('toast.enhOff', null, '已关闭画质增强'));
     updatePanel();
   }
 
   function createPanel() {
     if (panel && panel.isConnected) return;
     if (!document.body) return;
+    const i18n = getI18n();
     const root = document.createElement('div');
     root.className = 'ytopt-panel';
 
@@ -1593,18 +1650,24 @@
       titleSpan.appendChild(iconImg);
     }
     const titleText = document.createElement('span');
-    titleText.textContent = 'YT 优化';
+    titleText.id = 'ytopt-panel-title-text';
+    titleText.textContent = _t('panel.title', null, 'YT 优化');
     titleSpan.appendChild(titleText);
     const countSpan = document.createElement('span');
     countSpan.className = 'ytopt-panel-count';
+    countSpan.setAttribute('data-paused-label', _t('panel.pausedSuffix', null, ' · 暂停'));
     const hiddenCountB = document.createElement('b');
     hiddenCountB.id = 'ytopt-hidden-count';
     hiddenCountB.textContent = '0';
+    const hiddenSuffixSpan = document.createElement('span');
+    hiddenSuffixSpan.setAttribute('data-i18n', 'panel.hiddenSuffix');
+    hiddenSuffixSpan.textContent = _t('panel.hiddenSuffix', null, ' 隐藏');
     countSpan.appendChild(hiddenCountB);
-    countSpan.appendChild(document.createTextNode(' 隐藏'));
+    countSpan.appendChild(hiddenSuffixSpan);
     const foldSpan = document.createElement('span');
     foldSpan.className = 'ytopt-panel-fold';
-    foldSpan.title = '收起 / 展开';
+    foldSpan.setAttribute('data-i18n-title', 'panel.foldTitle');
+    foldSpan.title = _t('panel.foldTitle', null, '收起 / 展开');
     foldSpan.textContent = '▾';
     head.appendChild(titleSpan);
     head.appendChild(countSpan);
@@ -1613,10 +1676,21 @@
     const body = document.createElement('div');
     body.className = 'ytopt-panel-body';
 
+    const langRow = document.createElement('div');
+    langRow.className = 'ytopt-lang-row';
+    const langLbl = document.createElement('span');
+    langLbl.setAttribute('data-i18n', 'panel.language');
+    langLbl.textContent = _t('panel.language', null, '语言');
+    langRow.appendChild(langLbl);
+    if (i18n && typeof i18n.buildLangPills === 'function') {
+      langRow.appendChild(i18n.buildLangPills('ytopt-lang-pills'));
+    }
+
     const enableRow = document.createElement('label');
     enableRow.className = 'ytopt-panel-row';
     const enableText = document.createElement('span');
-    enableText.textContent = '启用过滤';
+    enableText.setAttribute('data-i18n', 'panel.enableFilter');
+    enableText.textContent = _t('panel.enableFilter', null, '启用过滤');
     const enableInput = document.createElement('input');
     enableInput.type = 'checkbox';
     enableInput.id = 'ytopt-enabled';
@@ -1630,7 +1704,8 @@
     topicB.id = 'ytopt-topic-count';
     topicB.textContent = '0';
     const topicLbl = document.createElement('span');
-    topicLbl.textContent = '不感兴趣词';
+    topicLbl.setAttribute('data-i18n', 'panel.statTopics');
+    topicLbl.textContent = _t('panel.statTopics', null, '不感兴趣词');
     topicStat.appendChild(topicB);
     topicStat.appendChild(topicLbl);
     const chanStat = document.createElement('div');
@@ -1638,7 +1713,8 @@
     chanB.id = 'ytopt-channel-count';
     chanB.textContent = '0';
     const chanLbl = document.createElement('span');
-    chanLbl.textContent = '屏蔽频道';
+    chanLbl.setAttribute('data-i18n', 'panel.statChannels');
+    chanLbl.textContent = _t('panel.statChannels', null, '屏蔽频道');
     chanStat.appendChild(chanB);
     chanStat.appendChild(chanLbl);
     stats.appendChild(topicStat);
@@ -1650,7 +1726,8 @@
     enhRow.className = 'ytopt-panel-row';
     enhRow.style.padding = '0 0 5px';
     const enhText = document.createElement('span');
-    enhText.textContent = '8K HDR 画质';
+    enhText.setAttribute('data-i18n', 'panel.enhTitle');
+    enhText.textContent = _t('panel.enhTitle', null, '8K HDR 画质');
     const enhInput = document.createElement('input');
     enhInput.type = 'checkbox';
     enhInput.id = 'ytopt-enh-enabled';
@@ -1660,12 +1737,13 @@
     const enhPills = document.createElement('div');
     enhPills.className = 'ytopt-enh-pills';
     const pillButtons = [];
-    [['off', '关'], ['repair', '修复'], ['dolby', '杜比'], ['ai', 'AI']].forEach(([preset, label]) => {
+    [['off', 'preset.off.short', '关'], ['repair', 'preset.repair.short', '修复'], ['dolby', 'preset.dolby.short', '杜比'], ['ai', 'preset.ai.short', 'AI']].forEach(([preset, key, fallback]) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ytopt-enh-pill';
       btn.setAttribute('data-preset', preset);
-      btn.textContent = label;
+      btn.setAttribute('data-i18n', key);
+      btn.textContent = _t(key, null, fallback);
       btn.addEventListener('click', () => applyQuickPreset(preset));
       enhPills.appendChild(btn);
       pillButtons.push(btn);
@@ -1674,7 +1752,7 @@
     const enhInfo = document.createElement('div');
     enhInfo.className = 'ytopt-enh-info';
     enhInfo.id = 'ytopt-enh-info';
-    enhInfo.textContent = '已关闭';
+    enhInfo.textContent = _t('panel.enhOff', null, '已关闭');
     enhBox.appendChild(enhRow);
     enhBox.appendChild(enhPills);
     enhBox.appendChild(enhInfo);
@@ -1685,7 +1763,8 @@
     trRow.className = 'ytopt-panel-row';
     trRow.style.padding = '0 0 5px';
     const trText = document.createElement('span');
-    trText.textContent = '自动谷歌翻译';
+    trText.setAttribute('data-i18n', 'panel.autoTranslate');
+    trText.textContent = _t('panel.autoTranslate', null, '自动谷歌翻译');
     const trInput = document.createElement('input');
     trInput.type = 'checkbox';
     trInput.id = 'ytopt-tr-enabled';
@@ -1696,14 +1775,16 @@
     subRow.className = 'ytopt-panel-row';
     subRow.style.padding = '0 0 5px';
     const subTitle = document.createElement('span');
-    subTitle.textContent = 'AI 烤肉字幕';
+    subTitle.setAttribute('data-i18n', 'panel.subTitle');
+    subTitle.textContent = _t('panel.subTitle', null, 'AI 烤肉字幕');
     const subStyleBtn = document.createElement('button');
     subStyleBtn.type = 'button';
     subStyleBtn.id = 'ytopt-sub-style-btn';
     subStyleBtn.className = 'ytopt-enh-pill';
-    subStyleBtn.title = '切换烤肉风格（自动 / 二次元 / 日曲 / 英文 / 粤语 / 闽南 / 通用）';
+    subStyleBtn.setAttribute('data-i18n-title', 'panel.subStyleTitle');
+    subStyleBtn.title = _t('panel.subStyleTitle', null, '切换烤肉风格（自动 / 二次元 / 日曲 / 英文 / 粤语 / 闽南 / 通用）');
     subStyleBtn.style.cssText = 'margin-left:auto;padding:1px 7px;width:auto;';
-    subStyleBtn.textContent = '自动';
+    subStyleBtn.textContent = _t('style.auto.short', null, '自动');
     subStyleBtn.addEventListener('click', () => {
       if (!SubtitleRoast || typeof SubtitleRoast.cycleStyleMode !== 'function') return;
       const nextStyle = SubtitleRoast.cycleStyleMode();
@@ -1711,8 +1792,17 @@
         settings.subtitle = Object.assign({}, settings.subtitle || {}, { styleMode: nextStyle });
         savePatch({ subtitle: settings.subtitle });
       }
-      const labelMap = { auto: '自动识别', acg: '二次元 / VTuber', song: '日语歌曲意译', en: '英文口语熟肉', yue: '粤语 / 港剧港乐', nan: '闽南语 / 台语', general: '通用口播' };
-      showToast('烤肉风格：' + (labelMap[nextStyle] || nextStyle));
+      const styleFullMap = {
+        auto: 'style.auto.full',
+        acg: 'style.acg.full',
+        song: 'style.song.full',
+        en: 'style.en.full',
+        yue: 'style.yue.full',
+        nan: 'style.nan.full',
+        general: 'style.general.full'
+      };
+      const styleName = styleFullMap[nextStyle] ? _t(styleFullMap[nextStyle], null, nextStyle) : nextStyle;
+      showToast(_t('toast.styleChanged', { style: styleName }, '烤肉风格：' + styleName));
       updatePanel();
     });
     subRow.appendChild(subTitle);
@@ -1720,14 +1810,14 @@
 
     const subPills = document.createElement('div');
     subPills.className = 'ytopt-enh-pills ytopt-sub-pills';
-    [['full', '整片烤'], ['live', '同传'], ['display', '双语'], ['srt', 'SRT']].forEach(([act, label]) => {
+    [['full', 'panel.subFull', '整片烤'], ['live', 'panel.subLive', '同传'], ['display', 'display.bilingual', '双语'], ['srt', '', 'SRT']].forEach(([act, key, fallback]) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ytopt-enh-pill ytopt-sub-pill';
       btn.setAttribute('data-sub-act', act);
-      btn.textContent = label;
+      btn.textContent = key ? _t(key, null, fallback) : fallback;
       btn.addEventListener('click', () => {
-        if (!SubtitleRoast) { showToast('烤肉模块未加载'); return; }
+        if (!SubtitleRoast) { showToast(_t('toast.subNotLoaded', null, '烤肉模块未加载')); return; }
         const sst = SubtitleRoast.getStatus();
         if (act === 'full') {
           if (sst.mode === 'full') SubtitleRoast.stopAll();
@@ -1741,7 +1831,10 @@
             settings.subtitle = Object.assign({}, settings.subtitle || {}, { displayMode: nextMode });
             savePatch({ subtitle: settings.subtitle });
           }
-          showToast('字幕显示：' + (nextMode === 'zh' ? '仅中文' : (nextMode === 'off' ? '已隐藏' : '双语')));
+          const dmLabel = nextMode === 'zh'
+            ? _t('display.zh', null, '仅中文')
+            : (nextMode === 'off' ? _t('display.offFull', null, '已隐藏') : _t('display.bilingual', null, '双语'));
+          showToast(_t('toast.displayChanged', { mode: dmLabel }, '字幕显示：' + dmLabel));
         } else if (act === 'srt') {
           SubtitleRoast.downloadSrt();
         }
@@ -1753,25 +1846,26 @@
     const subTools = document.createElement('div');
     subTools.className = 'ytopt-enh-pills';
     subTools.style.cssText = 'grid-template-columns:repeat(3,1fr);margin-top:4px;';
-    [['lyrics', '搜歌词'], ['off-', '-0.5s'], ['off+', '+0.5s']].forEach(([act, label]) => {
+    [['lyrics', 'panel.toolLyrics', '搜歌词'], ['off-', '', '-0.5s'], ['off+', '', '+0.5s']].forEach(([act, key, fallback]) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ytopt-enh-pill';
       btn.setAttribute('data-sub-tool', act);
-      btn.textContent = label;
+      if (key) btn.setAttribute('data-i18n', key);
+      btn.textContent = key ? _t(key, null, fallback) : fallback;
       btn.addEventListener('click', async () => {
         if (act === 'lyrics') {
           if (!PageTranslate || typeof PageTranslate.loadAndTranslateLyrics !== 'function') {
-            showToast('歌词模块未加载');
+            showToast(_t('toast.lyricsNotLoaded', null, '歌词模块未加载'));
             return;
           }
-          showToast('正在 LRCLIB 搜索免费同步歌词…');
+          showToast(_t('toast.lyricsSearching', null, '正在 LRCLIB 搜索免费同步歌词…'));
           const res = await PageTranslate.loadAndTranslateLyrics(undefined, { force: true });
-          if (res && res.ok) showToast('已加载歌词（' + res.cueCount + ' 条）：' + (res.trackName || ''));
-          else showToast('LRCLIB 暂未找到匹配同步歌词');
+          if (res && res.ok) showToast(_t('toast.lyricsLoaded', { count: res.cueCount, track: res.trackName || '' }, '已加载歌词（' + res.cueCount + ' 条）：' + (res.trackName || '')));
+          else showToast(_t('toast.lyricsNotFound', null, 'LRCLIB 暂未找到匹配同步歌词'));
         } else if (SubtitleRoast && typeof SubtitleRoast.nudgeOffset === 'function') {
           const next = SubtitleRoast.nudgeOffset(act === 'off-' ? -0.5 : 0.5);
-          showToast('字幕时间偏移：' + (next > 0 ? '+' : '') + next + 's');
+          showToast(_t('toast.offsetChanged', { sign: next > 0 ? '+' : '', sec: next }, '字幕时间偏移：' + (next > 0 ? '+' : '') + next + 's'));
         }
         updatePanel();
       });
@@ -1781,7 +1875,7 @@
     const subInfo = document.createElement('div');
     subInfo.className = 'ytopt-enh-info';
     subInfo.id = 'ytopt-sub-info';
-    subInfo.textContent = '待烤肉';
+    subInfo.textContent = _t('panel.subIdle', null, '待烤肉');
     subBox.appendChild(trRow);
     subBox.appendChild(subRow);
     subBox.appendChild(subPills);
@@ -1793,11 +1887,13 @@
     const restoreBtn = document.createElement('button');
     restoreBtn.type = 'button';
     restoreBtn.id = 'ytopt-restore';
-    restoreBtn.textContent = '恢复本页';
+    restoreBtn.setAttribute('data-i18n', 'panel.restorePage');
+    restoreBtn.textContent = _t('panel.restorePage', null, '恢复本页');
     const optionsBtn = document.createElement('button');
     optionsBtn.type = 'button';
     optionsBtn.id = 'ytopt-options';
-    optionsBtn.textContent = '设置';
+    optionsBtn.setAttribute('data-i18n', 'panel.settings');
+    optionsBtn.textContent = _t('panel.settings', null, '设置');
     actions1.appendChild(restoreBtn);
     actions1.appendChild(optionsBtn);
 
@@ -1807,11 +1903,13 @@
     const recordBtn = document.createElement('button');
     recordBtn.type = 'button';
     recordBtn.id = 'ytopt-record';
-    recordBtn.textContent = '记录当前视频';
+    recordBtn.setAttribute('data-i18n', 'panel.recordCurrent');
+    recordBtn.textContent = _t('panel.recordCurrent', null, '记录当前视频');
     const diagBtn = document.createElement('button');
     diagBtn.type = 'button';
     diagBtn.id = 'ytopt-diag-btn';
-    diagBtn.textContent = '自检';
+    diagBtn.setAttribute('data-i18n', 'panel.selfCheck');
+    diagBtn.textContent = _t('panel.selfCheck', null, '自检');
     actions2.appendChild(recordBtn);
     actions2.appendChild(diagBtn);
 
@@ -1819,6 +1917,7 @@
     diagDiv.className = 'ytopt-panel-diag';
     diagDiv.id = 'ytopt-diag';
 
+    body.appendChild(langRow);
     body.appendChild(enableRow);
     body.appendChild(stats);
     body.appendChild(enhBox);
@@ -1834,8 +1933,8 @@
       if (!settings) return;
       settings.enabled = e.target.checked;
       savePatch({ enabled: settings.enabled });
-      if (!settings.enabled) { unhideAll(); showToast('已关闭过滤'); }
-      else { pausedUntilNav = false; scanSoon(); showToast('已启用过滤'); }
+      if (!settings.enabled) { unhideAll(); showToast(_t('toast.filterOff', null, '已关闭过滤')); }
+      else { pausedUntilNav = false; scanSoon(); showToast(_t('toast.filterOn', null, '已启用过滤')); }
       updatePanel();
     });
     enhInput.addEventListener('change', (e) => {
@@ -1850,7 +1949,7 @@
       savePatch({ translate: settings.translate });
       syncPageTranslate();
       if (e.target.checked && PageTranslate) PageTranslate.scanPage();
-      showToast(e.target.checked ? '已开启自动谷歌翻译' : '已关闭自动谷歌翻译');
+      showToast(e.target.checked ? _t('toast.trOn', null, '已开启自动谷歌翻译') : _t('toast.trOff', null, '已关闭自动谷歌翻译'));
       updatePanel();
     });
     restoreBtn.addEventListener('click', () => {
@@ -1858,7 +1957,7 @@
       dismissedKeys.clear();
       unhideAll();
       updatePanel();
-      showToast('本页已恢复显示（刷新或切换页面后继续过滤）');
+      showToast(_t('toast.pageRestored', null, '本页已恢复显示（刷新或切换页面后继续过滤）'));
     });
     optionsBtn.addEventListener('click', () => {
       safeSend({ type: 'openOptions' });
@@ -1936,9 +2035,6 @@
       btn.appendChild(rip);
       setTimeout(() => { if (rip.parentElement) rip.parentElement.removeChild(rip); }, 650);
     });
-    try {
-      titleText.textContent = 'YT 优化 v' + chrome.runtime.getManifest().version;
-    } catch (e) { /* 忽略 */ }
     updatePanel();
   }
 
@@ -1997,29 +2093,29 @@
     let card = path.find(n => n.matches && n.matches(CARD_SELECTORS));
     if (!card && lastMenuCard && Date.now() - lastMenuAt < 30000) card = lastMenuCard;
     if (!card) {
-      showToast('检测到「不感兴趣」，但没关联到视频：请改用卡片上的「✕」记录一次');
+      showToast(_t('toast.nativeNoCard', null, '检测到「不感兴趣」，但没关联到视频：请改用卡片上的「✕」记录一次'));
       pushDiag('native-menu: 菜单项找不到对应卡片');
       return;
     }
     const info = extractInfo(card);
     if (!info) {
-      showToast('没认出这条视频的标题，换成卡片上的「✕」试试');
+      showToast(_t('toast.nativeNoTitle', null, '没认出这条视频的标题，换成卡片上的「✕」试试'));
       pushDiag('native-menu: 取不到标题');
       return;
     }
     dismissedKeys.add(info.key || info.title);
     const r = learnDislike(info);
     hideCard(card, 'manual');
-    if (r) showToast('已记录不感兴趣：' + r.text);
+    if (r) showToast(_t('toast.disliked', { text: r.text }, '已记录不感兴趣：' + r.text));
     else pushDiag('native-menu: learnDislike 返回空');
     updatePanel();
   }, true);
 
   function recordCurrentVideo() {
     const info = currentVideoInfo();
-    if (!info) { showToast('当前不是视频页，或没取到标题'); return; }
+    if (!info) { showToast(_t('toast.notWatchPage', null, '当前不是视频页，或没取到标题')); return; }
     const r = learnDislike(info);
-    showToast('已记录当前视频：' + (r ? r.text : ''));
+    showToast(_t('toast.currentRecorded', { text: r ? r.text : '' }, '已记录当前视频：' + (r ? r.text : '')));
     updatePanel();
   }
 
@@ -2034,23 +2130,23 @@
 
   function runSelfCheck() {
     const lines = [];
-    try { lines.push('版本 v' + chrome.runtime.getManifest().version); }
-    catch (e) { lines.push('版本读取失败'); }
-    lines.push('设置' + (settings ? '已加载' : '未加载'));
-    lines.push('卡片 ' + findCards().length + ' 张');
-    lines.push('已隐藏 ' + aliveHiddenCount() + ' 张');
-    lines.push('语料 ' + ((settings && settings.watchLog) || []).length + ' 条');
+    try { lines.push(_t('selfCheck.version', { version: chrome.runtime.getManifest().version }, '版本 v' + chrome.runtime.getManifest().version)); }
+    catch (e) { lines.push(_t('selfCheck.versionErr', null, '版本读取失败')); }
+    lines.push(settings ? _t('selfCheck.settingsLoaded', null, '设置已加载') : _t('selfCheck.settingsUnloaded', null, '设置未加载'));
+    lines.push(_t('selfCheck.cards', { count: findCards().length }, '卡片 ' + findCards().length + ' 张'));
+    lines.push(_t('selfCheck.hidden', { count: aliveHiddenCount() }, '已隐藏 ' + aliveHiddenCount() + ' 张'));
+    lines.push(_t('selfCheck.corpus', { count: ((settings && settings.watchLog) || []).length }, '语料 ' + ((settings && settings.watchLog) || []).length + ' 条'));
     if (Enhancer) {
       const st = Enhancer.getStatus();
-      lines.push('画质 ' + (st.active ? (st.canvasWidth + '×' + st.canvasHeight) : st.preset));
+      lines.push(_t('selfCheck.enh', { info: st.active ? (st.canvasWidth + '×' + st.canvasHeight) : st.preset }, '画质 ' + (st.active ? (st.canvasWidth + '×' + st.canvasHeight) : st.preset)));
     }
-    lines.push('上次菜单点击 ' + (lastMenuClick || '无'));
+    lines.push(_t('selfCheck.lastMenu', { info: lastMenuClick || _t('selfCheck.none', null, '无') }, '上次菜单点击 ' + (lastMenuClick || '无')));
     diagLines.slice(-2).forEach(l => lines.push(l));
     console.log(LOG + ' 自检\n  ' + lines.join('\n  '));
     selfCheckText = lines.join(' · ');
     const diagEl = panel && panel.querySelector('#ytopt-diag');
     if (diagEl) diagEl.textContent = selfCheckText;
-    showToast('自检结果已打印到控制台（F12）');
+    showToast(_t('toast.selfCheckLogged', null, '自检结果已打印到控制台（F12）'));
   }
 
   // ============ 增强器联动 ============
@@ -2178,7 +2274,28 @@
     }, 300);
   }
 
+  let i18nBound = false;
+  function bindI18nLiveSync() {
+    const i18n = getI18n();
+    if (i18nBound || !i18n || typeof i18n.onChange !== 'function') return;
+    i18nBound = true;
+    i18n.onChange(() => {
+      try {
+        if (panel && typeof i18n.applyDom === 'function') i18n.applyDom(panel);
+      } catch (_e) { /* ignore */ }
+      try {
+        if (SubtitleRoast && typeof SubtitleRoast.refreshLocale === 'function') SubtitleRoast.refreshLocale();
+      } catch (_e) { /* ignore */ }
+      try { updatePanel(); } catch (_e) { /* ignore */ }
+    });
+  }
+
   async function loadSettings() {
+    const i18n = getI18n();
+    if (i18n && typeof i18n.init === 'function') {
+      try { await i18n.init(); } catch (_e) { /* ignore */ }
+    }
+    bindI18nLiveSync();
     const resp = await safeSend({ type: 'getSettings' });
     settings = resp && resp.ok ? resp.settings : null;
     if (!settings) {

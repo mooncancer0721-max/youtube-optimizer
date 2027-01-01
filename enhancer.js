@@ -595,6 +595,14 @@
     return (video.closest && video.closest('.html5-video-container')) || video.parentElement;
   }
 
+  function _t(key, params, fallback) {
+    const i18n = (typeof globalThis !== 'undefined' && globalThis.XI18N)
+      ? globalThis.XI18N
+      : ((typeof root !== 'undefined' && root && root.XI18N) ? root.XI18N : null);
+    if (i18n && typeof i18n.t === 'function') return i18n.t(key, params);
+    return fallback != null ? fallback : key;
+  }
+
   function toast(msg) {
     if (typeof STATE.onToast === 'function') {
       try { STATE.onToast(msg); } catch (e) { /* ignore */ }
@@ -1018,7 +1026,7 @@
           STATE._drmBlocked = true;
           console.warn(LOG, '当前视频受 DRM/CORS 保护，已自动停用画质增强:', e.message);
           dispose();
-          toast('当前视频受 DRM 保护，画质增强已自动停用');
+          toast(_t('enh.drmBlocked', null, '当前视频受 DRM 保护，画质增强已自动停用'));
           return;
         }
       }
@@ -1282,7 +1290,7 @@
     const glCtx = initGL(canvas);
     if (!glCtx) {
       dispose();
-      toast('当前浏览器不支持 WebGL，画质增强无法启动');
+      toast(_t('enh.noWebgl', null, '当前浏览器不支持 WebGL，画质增强无法启动'));
       return;
     }
     STATE.gl = glCtx.gl;

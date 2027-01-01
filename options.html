@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="aurora" data-fx-motion="on">
 <head>
   <meta charset="UTF-8">
-  <title>YouTube 优化助手 - 设置</title>
+  <title data-i18n="opt.pageTitle">YouTube 优化助手 - 设置</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
@@ -19,7 +19,7 @@
   <aside class="side">
     <div class="brand">
       <img src="icons/icon48.png" alt="">
-      <div class="brand-txt"><b>YT 优化助手</b><span id="ext-version">v2.4.5</span></div>
+      <div class="brand-txt"><b data-i18n="common.extShort">YT 优化助手</b><span id="ext-version">v2.5.0</span></div>
     </div>
 
     <div class="side-nav" id="side-nav">
@@ -37,66 +37,67 @@
         <div class="goo-pill"></div>
       </div>
 
-      <div class="nav-g">内容过滤</div>
+      <div class="nav-g" data-i18n="opt.nav.groupFilter">内容过滤</div>
       <nav class="tabs">
         <button class="tab active" data-tab="filter" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/></svg>
-          <span>过滤与屏蔽</span>
+          <span data-i18n="opt.nav.filter">过滤与屏蔽</span>
         </button>
         <button class="tab" data-tab="tags" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h7l9 9-7 7-9-9V4z"/><circle cx="8" cy="8" r="1.4"/></svg>
-          <span>标签与学习</span>
+          <span data-i18n="opt.nav.tags">标签与学习</span>
         </button>
       </nav>
 
-      <div class="nav-g">推荐算法</div>
+      <div class="nav-g" data-i18n="opt.nav.groupAlgo">推荐算法</div>
       <nav class="tabs">
         <button class="tab" data-tab="interest" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg>
-          <span>兴趣聚类</span>
+          <span data-i18n="opt.nav.interest">兴趣聚类</span>
         </button>
         <button class="tab" data-tab="insight" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 4v3M12 17v3M4 12h3M17 12h3M6.8 6.8l2.1 2.1M15.1 15.1l2.1 2.1M17.2 6.8l-2.1 2.1M8.9 15.1l-2.1 2.1"/></svg>
-          <span>本地洞察</span>
+          <span data-i18n="opt.nav.insight">本地洞察</span>
         </button>
       </nav>
 
-      <div class="nav-g">画质增强</div>
+      <div class="nav-g" data-i18n="opt.nav.groupEnh">画质增强</div>
       <nav class="tabs">
         <button class="tab" data-tab="enhancer" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 12l6-3v6l-6-3z"/></svg>
-          <span>8K HDR 画质</span>
+          <span data-i18n="opt.nav.enhancer">8K HDR 画质</span>
         </button>
         <button class="tab" data-tab="subtitle" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 13h4M13 13h4M7 16h10"/></svg>
-          <span>AI 烤肉字幕</span>
+          <span data-i18n="opt.nav.subtitle">AI 烤肉字幕</span>
         </button>
       </nav>
 
-      <div class="nav-g">其他</div>
+      <div class="nav-g" data-i18n="opt.nav.groupOther">其他</div>
       <nav class="tabs">
         <button class="tab" data-tab="data" type="button">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>
-          <span>数据与提示</span>
+          <span data-i18n="opt.nav.data">数据与提示</span>
         </button>
       </nav>
     </div>
 
-    <div class="side-foot">过滤 / ML / 画质均本机运行<br>AI 烤肉仅按需调自填 API</div>
+    <div class="side-foot"><span data-i18n="opt.sideFoot1">过滤 / ML / 画质均本机运行</span><br><span data-i18n="opt.sideFoot2">AI 烤肉仅按需调自填 API</span></div>
   </aside>
 
   <main class="main">
     <header class="topbar">
       <div class="tb-title">
-        <h1 id="page-title">过滤与屏蔽</h1>
-        <p class="sub" id="page-sub">控制首页、搜索和右栏的过滤开关，管理标题关键词与屏蔽频道。</p>
+        <h1 id="page-title" data-i18n="opt.tab.filter.title">过滤与屏蔽</h1>
+        <p class="sub" id="page-sub" data-i18n="opt.tab.filter.sub">控制首页、搜索和右栏的过滤开关，管理标题关键词与屏蔽频道。</p>
       </div>
       <div class="tb-tools">
-        <button class="fx-pill" id="fx-theme-toggle" type="button" title="切换浅色毛玻璃 / 深色毛玻璃主题">浅色毛玻璃</button>
-        <button class="fx-pill" id="fx-motion-toggle" type="button" title="切换动效全开 / 精简模式">动效 · 全开</button>
+        <select id="ui-lang" class="lang-select" data-i18n-aria-label="lang.label"></select>
+        <button class="fx-pill" id="fx-theme-toggle" type="button" title="切换浅色毛玻璃 / 深色毛玻璃主题" data-i18n-title="opt.ui.themeTitle">浅色毛玻璃</button>
+        <button class="fx-pill" id="fx-motion-toggle" type="button" title="切换动效全开 / 精简模式" data-i18n-title="opt.ui.motionTitle">动效 · 全开</button>
         <label class="search">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-          <input type="text" id="search-input" placeholder="搜索设置项" autocomplete="off">
+          <input type="text" id="search-input" placeholder="搜索设置项" data-i18n-placeholder="opt.ui.searchPlaceholder" autocomplete="off">
           <kbd>/</kbd>
         </label>
       </div>
@@ -106,42 +107,42 @@
       <!-- ==================== 1. 过滤与屏蔽 ==================== -->
       <section id="tab-filter" class="tab-panel active">
         <div class="card fx-beam">
-          <h2>⚙ 总开关与范围</h2>
-          <p class="desc">关掉总开关后所有过滤立即失效（卡片重新显示），设置本身不会丢失。全部逻辑只在本机浏览器运行。</p>
-          <label class="row"><span>启用过滤</span><input type="checkbox" id="opt-enabled"></label>
-          <label class="row"><span>视频页右侧「接下来播放」也过滤</span><input type="checkbox" id="opt-related"></label>
-          <label class="row"><span>隐藏 Shorts 短视频货架与卡片</span><input type="checkbox" id="opt-hide-shorts"></label>
-          <label class="row"><span>隐藏屏蔽频道</span><input type="checkbox" id="opt-hide-black"></label>
-          <label class="row"><span>隐藏标题屏蔽关键词</span><input type="checkbox" id="opt-hide-title"></label>
-          <label class="row"><span>隐藏中国大陆建政 / 时政评论内容（仅限中国大陆建政，含防误伤保护）</span><input type="checkbox" id="opt-hide-politics"></label>
-          <label class="row"><span>隐藏不喜欢的标签</span><input type="checkbox" id="opt-hide-dis"></label>
-          <label class="row"><span>给喜欢的视频打「❤ 为你推荐」标记</span><input type="checkbox" id="opt-mark"></label>
+          <h2 data-i18n="opt.filter.masterTitle">⚙ 总开关与范围</h2>
+          <p class="desc" data-i18n="opt.filter.masterDesc">关掉总开关后所有过滤立即失效（卡片重新显示），设置本身不会丢失。全部逻辑只在本机浏览器运行。</p>
+          <label class="row"><span data-i18n="opt.filter.enabled">启用过滤</span><input type="checkbox" id="opt-enabled"></label>
+          <label class="row"><span data-i18n="opt.filter.related">视频页右侧「接下来播放」也过滤</span><input type="checkbox" id="opt-related"></label>
+          <label class="row"><span data-i18n="opt.filter.hideShorts">隐藏 Shorts 短视频货架与卡片</span><input type="checkbox" id="opt-hide-shorts"></label>
+          <label class="row"><span data-i18n="opt.filter.hideBlack">隐藏屏蔽频道</span><input type="checkbox" id="opt-hide-black"></label>
+          <label class="row"><span data-i18n="opt.filter.hideTitle">隐藏标题屏蔽关键词</span><input type="checkbox" id="opt-hide-title"></label>
+          <label class="row"><span data-i18n="opt.filter.hidePolitics">隐藏中国大陆建政 / 时政评论内容（仅限中国大陆建政，含防误伤保护）</span><input type="checkbox" id="opt-hide-politics"></label>
+          <label class="row"><span data-i18n="opt.filter.hideDis">隐藏不喜欢的标签</span><input type="checkbox" id="opt-hide-dis"></label>
+          <label class="row"><span data-i18n="opt.filter.markFav">给喜欢的视频打「❤ 为你推荐」标记</span><input type="checkbox" id="opt-mark"></label>
         </div>
 
         <div class="card">
-          <h2>🔤 屏蔽标题关键词 <span id="title-count" class="count"></span></h2>
-          <p class="desc">标题里包含这些词就隐藏（不区分大小写，全半角/空格会归一）。多个词用逗号或分号分隔。若检测到与已学习标签只差一个字的疑似错字，会在下方提示。</p>
+          <h2><span data-i18n="opt.filter.kwTitle">🔤 屏蔽标题关键词</span> <span id="title-count" class="count"></span></h2>
+          <p class="desc" data-i18n="opt.filter.kwDesc">标题里包含这些词就隐藏（不区分大小写，全半角/空格会归一）。多个词用逗号或分号分隔。若检测到与已学习标签只差一个字的疑似错字，会在下方提示。</p>
           <div class="add-row">
-            <input type="text" id="title-input" placeholder="如：剧透、搬运、reaction">
-            <button class="btn primary" id="title-add" type="button">添加</button>
+            <input type="text" id="title-input" placeholder="如：剧透、搬运、reaction" data-i18n-placeholder="opt.filter.kwPlaceholder">
+            <button class="btn primary" id="title-add" type="button" data-i18n="common.add">添加</button>
           </div>
           <div class="chip-list" id="title-list"></div>
           <div class="typo-hint" id="title-typo"></div>
           <div class="btn-row">
-            <button class="btn" id="title-clear" type="button">清空关键词</button>
+            <button class="btn" id="title-clear" type="button" data-i18n="opt.filter.kwClear">清空关键词</button>
           </div>
         </div>
 
         <div class="card">
-          <h2>📺 屏蔽频道 <span id="channel-count" class="count"></span></h2>
-          <p class="desc">按频道名、<code>@handle</code> 或 <code>UC…</code> 频道 ID 精确匹配（不区分大小写）。</p>
+          <h2><span data-i18n="opt.filter.chTitle">📺 屏蔽频道</span> <span id="channel-count" class="count"></span></h2>
+          <p class="desc"><span data-i18n="opt.filter.chDescPre">按频道名、</span><code>@handle</code><span data-i18n="opt.filter.chDescMid"> 或 </span><code>UC…</code><span data-i18n="opt.filter.chDescPost"> 频道 ID 精确匹配（不区分大小写）。</span></p>
           <div class="add-row">
-            <input type="text" id="channel-input" placeholder="如：@SomeChannel 或 频道名">
-            <button class="btn primary" id="channel-add" type="button">添加</button>
+            <input type="text" id="channel-input" placeholder="如：@SomeChannel 或 频道名" data-i18n-placeholder="opt.filter.chPlaceholder">
+            <button class="btn primary" id="channel-add" type="button" data-i18n="common.add">添加</button>
           </div>
           <div class="chip-list" id="channel-list"></div>
           <div class="btn-row">
-            <button class="btn" id="channel-clear" type="button">清空频道</button>
+            <button class="btn" id="channel-clear" type="button" data-i18n="opt.filter.chClear">清空频道</button>
           </div>
         </div>
       </section>
@@ -149,67 +150,67 @@
       <!-- ==================== 2. 标签与学习 ==================== -->
       <section id="tab-tags" class="tab-panel">
         <div class="card fx-beam">
-          <h2>❤ 喜欢的标签 <span id="fav-count" class="count"></span></h2>
-          <p class="desc">命中这些词（标题或频道名）的视频会被标记；权重 1-10，<b>≥4</b> 才真正保护，<b>≥7</b> 能盖过标题关键词。和不感兴趣词撞车时按权重比大小：不感兴趣词<b>严格大于</b>这里的权重才隐藏。</p>
+          <h2><span data-i18n="opt.tags.favTitle">❤ 喜欢的标签</span> <span id="fav-count" class="count"></span></h2>
+          <p class="desc"><span data-i18n="opt.tags.favDesc1">命中这些词（标题或频道名）的视频会被标记；权重 1-10，</span><b>≥4</b><span data-i18n="opt.tags.favDesc2"> 才真正保护，</span><b>≥7</b><span data-i18n="opt.tags.favDesc3"> 能盖过标题关键词。和不感兴趣词撞车时按权重比大小：不感兴趣词</span><b data-i18n="opt.tags.favDescBold3">严格大于</b><span data-i18n="opt.tags.favDesc4">这里的权重才隐藏。</span></p>
           <div class="add-row">
-            <input type="text" id="fav-input" placeholder="如：动画、音乐、某个频道">
-            <button class="btn primary" id="fav-add" type="button">添加</button>
+            <input type="text" id="fav-input" placeholder="如：动画、音乐、某个频道" data-i18n-placeholder="opt.tags.favPlaceholder">
+            <button class="btn primary" id="fav-add" type="button" data-i18n="common.add">添加</button>
           </div>
           <div class="chip-list" id="fav-list"></div>
         </div>
 
         <div class="card">
-          <h2>🚫 不喜欢的标签 <span id="dis-count" class="count"></span></h2>
-          <p class="desc">标题或频道名里包含这些词就隐藏（喜欢权重 ≥7 时保留）。</p>
+          <h2><span data-i18n="opt.tags.disTitle">🚫 不喜欢的标签</span> <span id="dis-count" class="count"></span></h2>
+          <p class="desc" data-i18n="opt.tags.disDesc">标题或频道名里包含这些词就隐藏（喜欢权重 ≥7 时保留）。</p>
           <div class="add-row">
-            <input type="text" id="dis-input" placeholder="如：广告、带货">
-            <button class="btn primary" id="dis-add" type="button">添加</button>
+            <input type="text" id="dis-input" placeholder="如：广告、带货" data-i18n-placeholder="opt.tags.disPlaceholder">
+            <button class="btn primary" id="dis-add" type="button" data-i18n="common.add">添加</button>
           </div>
           <div class="chip-list" id="dis-list"></div>
         </div>
 
         <div class="card">
-          <h2>🙈 不感兴趣学习 <span id="topic-count" class="count"></span></h2>
-          <p class="desc">在卡片右上角点「✕」，或在 YouTube 自己的菜单里点「不感兴趣」，都会学一次：标题里的<b>#话题#</b>、括号专名、频道各自累计权重。同一个主题词出现两次（权重 4）开始隐藏同类；删掉的词会记进「已删除」，之后不会被自动学回来。</p>
-          <label class="row"><span>自动隐藏同类视频</span><input type="checkbox" id="opt-suppress"></label>
+          <h2><span data-i18n="opt.tags.topicTitle">🙈 不感兴趣学习</span> <span id="topic-count" class="count"></span></h2>
+          <p class="desc"><span data-i18n="opt.tags.topicDescPre">在卡片右上角点「✕」，或在 YouTube 自己的菜单里点「不感兴趣」，都会学一次：标题里的</span><b data-i18n="opt.tags.topicDescHash">#话题#</b><span data-i18n="opt.tags.topicDescPost">、括号专名、频道各自累计权重。同一个主题词出现两次（权重 4）开始隐藏同类；删掉的词会记进「已删除」，之后不会被自动学回来。</span></p>
+          <label class="row"><span data-i18n="opt.tags.suppress">自动隐藏同类视频</span><input type="checkbox" id="opt-suppress"></label>
           <div class="chip-list" id="topic-list"></div>
 
-          <h3 class="sub-h">🏷 点过不感兴趣的视频标签 <span id="dtag-count" class="count"></span></h3>
-          <p class="desc">只用于查看。点「＋」把它加入不感兴趣词并给到隐藏门槛。</p>
+          <h3 class="sub-h"><span data-i18n="opt.tags.dtagTitle">🏷 点过不感兴趣的视频标签</span> <span id="dtag-count" class="count"></span></h3>
+          <p class="desc" data-i18n="opt.tags.dtagDesc">只用于查看。点「＋」把它加入不感兴趣词并给到隐藏门槛。</p>
           <div class="chip-list" id="dtag-list"></div>
 
-          <h3 class="sub-h">🚫 已删除，不再自动学习 <span id="deleted-count" class="count"></span></h3>
+          <h3 class="sub-h"><span data-i18n="opt.tags.deletedTitle">🚫 已删除，不再自动学习</span> <span id="deleted-count" class="count"></span></h3>
           <div class="chip-list" id="deleted-list"></div>
 
           <div class="btn-row">
-            <button class="btn" id="topic-clear" type="button">清空学习记录</button>
-            <button class="btn" id="dtag-clear" type="button">清空视频标签</button>
+            <button class="btn" id="topic-clear" type="button" data-i18n="opt.tags.topicClear">清空学习记录</button>
+            <button class="btn" id="dtag-clear" type="button" data-i18n="opt.tags.dtagClear">清空视频标签</button>
           </div>
         </div>
 
         <div class="card">
-          <h2>🧩 建议屏蔽词 <span id="sug-count" class="count"></span></h2>
-          <p class="desc">连续点「不感兴趣」后分析出的标题共同片段，<b>不会自动屏蔽</b>。点 ✓ 采纳，点 ✕ 忽略。</p>
+          <h2><span data-i18n="opt.tags.sugTitle">🧩 建议屏蔽词</span> <span id="sug-count" class="count"></span></h2>
+          <p class="desc"><span data-i18n="opt.tags.sugDescPre">连续点「不感兴趣」后分析出的标题共同片段，</span><b data-i18n="opt.tags.sugDescBold">不会自动屏蔽</b><span data-i18n="opt.tags.sugDescPost">。点 ✓ 采纳，点 ✕ 忽略。</span></p>
           <div class="chip-list" id="sug-list"></div>
           <div class="btn-row">
-            <button class="btn primary" id="sug-accept-all" type="button">全部采纳</button>
-            <button class="btn" id="sug-clear" type="button">清空建议</button>
+            <button class="btn primary" id="sug-accept-all" type="button" data-i18n="opt.tags.sugAcceptAll">全部采纳</button>
+            <button class="btn" id="sug-clear" type="button" data-i18n="opt.tags.sugClear">清空建议</button>
           </div>
         </div>
 
         <div class="card">
-          <h2>↩ 最近操作 <span id="recent-count" class="count"></span></h2>
-          <p class="desc">最近 50 次「不感兴趣」记录。学错了可以按权重撤销。</p>
+          <h2><span data-i18n="opt.tags.recentTitle">↩ 最近操作</span> <span id="recent-count" class="count"></span></h2>
+          <p class="desc" data-i18n="opt.tags.recentDesc">最近 50 次「不感兴趣」记录。学错了可以按权重撤销。</p>
           <div class="recent-list" id="recent-list"></div>
           <div class="btn-row">
-            <button class="btn" id="recent-undo-last" type="button">撤销最近一次</button>
-            <button class="btn" id="recent-clear" type="button">清空记录</button>
+            <button class="btn" id="recent-undo-last" type="button" data-i18n="opt.tags.recentUndoLast">撤销最近一次</button>
+            <button class="btn" id="recent-clear" type="button" data-i18n="opt.tags.recentClear">清空记录</button>
           </div>
         </div>
 
         <div class="card">
-          <h2>🧠 浏览学习到的标签 <span id="learned-count" class="count"></span></h2>
-          <p class="desc">在视频页停留 10 秒以上自动记录的标签次数（不封顶），可一键加入喜欢或不喜欢。</p>
+          <h2><span data-i18n="opt.tags.learnedTitle">🧠 浏览学习到的标签</span> <span id="learned-count" class="count"></span></h2>
+          <p class="desc" data-i18n="opt.tags.learnedDesc">在视频页停留 10 秒以上自动记录的标签次数（不封顶），可一键加入喜欢或不喜欢。</p>
           <div class="chip-list" id="learned-list"></div>
         </div>
       </section>
@@ -217,58 +218,58 @@
       <!-- ==================== 3. 兴趣聚类 ==================== -->
       <section id="tab-interest" class="tab-panel">
         <div class="card fx-beam">
-          <h2>🎯 兴趣聚类（本地机器学习）</h2>
-          <p class="desc">全部计算在本机完成：TF-IDF + 球面 k-means + 轮廓系数自动选 k + c-TF-IDF 簇命名 + 逻辑回归排序头。语料只存在浏览器本地存储里，不上传任何数据，少于 6 条不会训练。</p>
+          <h2 data-i18n="opt.interest.title">🎯 兴趣聚类（本地机器学习）</h2>
+          <p class="desc" data-i18n="opt.interest.desc">全部计算在本机完成：TF-IDF + 球面 k-means + 轮廓系数自动选 k + c-TF-IDF 簇命名 + 逻辑回归排序头。语料只存在浏览器本地存储里，不上传任何数据，少于 6 条不会训练。</p>
           <div class="stat-grid">
-            <div class="stat"><b id="interest-samples">0</b><span>语料条数</span></div>
-            <div class="stat"><b id="interest-k">-</b><span>兴趣簇</span></div>
-            <div class="stat"><b id="interest-sil">-</b><span>轮廓系数</span></div>
-            <div class="stat"><b id="interest-ranker">-</b><span>排序头样本</span></div>
-            <div class="stat"><b id="interest-updated">-</b><span>上次训练</span></div>
+            <div class="stat"><b id="interest-samples">0</b><span data-i18n="opt.interest.statSamples">语料条数</span></div>
+            <div class="stat"><b id="interest-k">-</b><span data-i18n="opt.interest.statK">兴趣簇</span></div>
+            <div class="stat"><b id="interest-sil">-</b><span data-i18n="opt.interest.statSil">轮廓系数</span></div>
+            <div class="stat"><b id="interest-ranker">-</b><span data-i18n="opt.interest.statRanker">排序头样本</span></div>
+            <div class="stat"><b id="interest-updated">-</b><span data-i18n="opt.interest.statUpdated">上次训练</span></div>
           </div>
-          <label class="row"><span>在卡片上标记「🎯 兴趣 NN%」</span><input type="checkbox" id="opt-mark-interest"></label>
-          <label class="row"><span>继续记录观看语料（停留 ≥10 秒）</span><input type="checkbox" id="opt-interest-learning"></label>
+          <label class="row"><span data-i18n="opt.interest.mark">在卡片上标记「🎯 兴趣 NN%」</span><input type="checkbox" id="opt-mark-interest"></label>
+          <label class="row"><span data-i18n="opt.interest.learning">继续记录观看语料（停留 ≥10 秒）</span><input type="checkbox" id="opt-interest-learning"></label>
           <div class="range-row">
-            <span>标记阈值 <b id="interest-threshold-val">45</b>%</span>
+            <span><span data-i18n="opt.interest.threshold">标记阈值</span> <b id="interest-threshold-val">45</b>%</span>
             <input type="range" id="interest-threshold" min="20" max="90" step="5">
           </div>
           <div class="btn-row">
-            <button class="btn primary fx-magnetic" id="interest-rebuild" type="button">🧠 立即重新训练</button>
-            <button class="btn" id="interest-clear" type="button">清空语料与模型</button>
+            <button class="btn primary fx-magnetic" id="interest-rebuild" type="button" data-i18n="opt.interest.rebuild">🧠 立即重新训练</button>
+            <button class="btn" id="interest-clear" type="button" data-i18n="opt.interest.clear">清空语料与模型</button>
             <span class="hint-inline" id="interest-status"></span>
           </div>
         </div>
 
         <div class="card">
-          <h2>🧩 学到的兴趣簇 <span id="interest-cluster-count" class="count"></span></h2>
-          <p class="desc">点词条改名、点 ✕ 删除词条，或整簇删除（按簇签名记住，重训后仍保持隐藏）。</p>
+          <h2><span data-i18n="opt.interest.clustersTitle">🧩 学到的兴趣簇</span> <span id="interest-cluster-count" class="count"></span></h2>
+          <p class="desc" data-i18n="opt.interest.clustersDesc">点词条改名、点 ✕ 删除词条，或整簇删除（按簇签名记住，重训后仍保持隐藏）。</p>
           <div id="interest-cluster-list" class="cluster-list"></div>
         </div>
 
         <div class="card">
-          <h2>➕ 手动兴趣簇 <span id="interest-custom-count" class="count"></span></h2>
+          <h2><span data-i18n="opt.interest.customTitle">➕ 手动兴趣簇</span> <span id="interest-custom-count" class="count"></span></h2>
           <div id="interest-custom-list" class="cluster-list"></div>
           <div class="add-row">
-            <input type="text" id="interest-custom-name" maxlength="24" placeholder="簇名，如：动画 / 硬件评测" style="max-width:180px">
-            <input type="text" id="interest-custom-terms" maxlength="160" placeholder="词条，逗号分隔：番剧, 声优, 剧场版">
-            <button class="btn primary" id="interest-custom-add" type="button">＋ 新建簇</button>
+            <input type="text" id="interest-custom-name" maxlength="24" placeholder="簇名，如：动画 / 硬件评测" data-i18n-placeholder="opt.interest.customNamePh" style="max-width:180px">
+            <input type="text" id="interest-custom-terms" maxlength="160" placeholder="词条，逗号分隔：番剧, 声优, 剧场版" data-i18n-placeholder="opt.interest.customTermsPh">
+            <button class="btn primary" id="interest-custom-add" type="button" data-i18n="opt.interest.customAdd">＋ 新建簇</button>
           </div>
           <div class="hint-inline" id="interest-custom-status" style="margin-top:6px"></div>
         </div>
 
         <div class="card" id="interest-hidden" style="display:none">
-          <h2>🗑 已删除的兴趣簇 <span id="interest-hidden-count" class="count"></span></h2>
+          <h2><span data-i18n="opt.interest.hiddenTitle">🗑 已删除的兴趣簇</span> <span id="interest-hidden-count" class="count"></span></h2>
           <div id="interest-hidden-list" class="cluster-list"></div>
-          <div class="btn-row"><button class="btn" id="interest-hidden-restore-all" type="button">全部恢复</button></div>
+          <div class="btn-row"><button class="btn" id="interest-hidden-restore-all" type="button" data-i18n="opt.interest.hiddenRestoreAll">全部恢复</button></div>
         </div>
 
         <div class="card">
-          <h2>✏ 推送词条 <span id="interest-push-count" class="count"></span></h2>
-          <p class="desc">标题命中任意推送词条的卡片会直接打上「🎯 词条」标记。可手动补充额外词条。</p>
+          <h2><span data-i18n="opt.interest.pushTitle">✏ 推送词条</span> <span id="interest-push-count" class="count"></span></h2>
+          <p class="desc" data-i18n="opt.interest.pushDesc">标题命中任意推送词条的卡片会直接打上「🎯 词条」标记。可手动补充额外词条。</p>
           <div id="interest-push-terms" class="cluster-terms"></div>
           <div class="add-row">
-            <input type="text" id="interest-push-add" maxlength="30" placeholder="手动补充一个词条，如：blender">
-            <button class="btn" id="interest-push-add-btn" type="button">＋ 添加</button>
+            <input type="text" id="interest-push-add" maxlength="30" placeholder="手动补充一个词条，如：blender" data-i18n-placeholder="opt.interest.pushPh">
+            <button class="btn" id="interest-push-add-btn" type="button" data-i18n="opt.interest.pushAdd">＋ 添加</button>
           </div>
         </div>
       </section>
@@ -276,32 +277,32 @@
       <!-- ==================== 4. 本地洞察 ==================== -->
       <section id="tab-insight" class="tab-panel">
         <div class="card fx-beam">
-          <h2>🧠 本地洞察开关</h2>
-          <p class="desc">全部在本机计算：中英文垃圾评论规则折叠、视频速览抽取（标题/简介/热评/标签，不是语音转写）、画面统计特征。</p>
-          <label class="row"><span>折叠疑似广告 / 诈骗 / 刷屏评论</span><input type="checkbox" id="opt-comment-guard"></label>
+          <h2 data-i18n="opt.insight.title">🧠 本地洞察开关</h2>
+          <p class="desc" data-i18n="opt.insight.desc">全部在本机计算：中英文垃圾评论规则折叠、视频速览抽取（标题/简介/热评/标签，不是语音转写）、画面统计特征。</p>
+          <label class="row"><span data-i18n="opt.insight.commentGuard">折叠疑似广告 / 诈骗 / 刷屏评论</span><input type="checkbox" id="opt-comment-guard"></label>
           <div class="range-row">
-            <span>折叠阈值 <b id="opt-spam-fold-val">55%</b></span>
+            <span><span data-i18n="opt.insight.spamFold">折叠阈值</span> <b id="opt-spam-fold-val">55%</b></span>
             <input type="range" id="opt-spam-fold" min="30" max="90" step="5">
           </div>
-          <label class="row"><span>显示视频页右侧「本机速览」卡（含相似视频 / 频道）</span><input type="checkbox" id="opt-summary"></label>
-          <label class="row"><span>画面特征描述（抽 1 帧算黑边/饱和/图文感）</span><input type="checkbox" id="opt-frame-type"></label>
+          <label class="row"><span data-i18n="opt.insight.summary">显示视频页右侧「本机速览」卡（含相似视频 / 频道）</span><input type="checkbox" id="opt-summary"></label>
+          <label class="row"><span data-i18n="opt.insight.frameType">画面特征描述（抽 1 帧算黑边/饱和/图文感）</span><input type="checkbox" id="opt-frame-type"></label>
         </div>
 
         <div class="card">
-          <h2>🧭 探索策略（UCB1）</h2>
-          <p class="desc">首页每 10 张卡片给欠曝光兴趣簇预留 N% 的探索位并打「🧭 探索」徽标，避免信息茧房。</p>
+          <h2 data-i18n="opt.insight.exploreTitle">🧭 探索策略（UCB1）</h2>
+          <p class="desc" data-i18n="opt.insight.exploreDesc">首页每 10 张卡片给欠曝光兴趣簇预留 N% 的探索位并打「🧭 探索」徽标，避免信息茧房。</p>
           <div class="range-row">
-            <span>探索比例 <b id="opt-explore-val">20%</b></span>
+            <span><span data-i18n="opt.insight.exploreRate">探索比例</span> <b id="opt-explore-val">20%</b></span>
             <input type="range" id="opt-explore" min="0" max="60" step="5">
           </div>
         </div>
 
         <div class="card">
-          <h2>✅ 已标记「不是广告」的评论 <span id="appeals-count" class="count"></span></h2>
-          <p class="desc">申诉过的评论原文只存本机（最多 100 条），后续不再误折。</p>
+          <h2><span data-i18n="opt.insight.appealsTitle">✅ 已标记「不是广告」的评论</span> <span id="appeals-count" class="count"></span></h2>
+          <p class="desc" data-i18n="opt.insight.appealsDesc">申诉过的评论原文只存本机（最多 100 条），后续不再误折。</p>
           <div class="cluster-list" id="insight-appeals"></div>
           <div class="btn-row">
-            <button class="btn" id="insight-appeals-clear" type="button">清空申诉样本</button>
+            <button class="btn" id="insight-appeals-clear" type="button" data-i18n="opt.insight.appealsClear">清空申诉样本</button>
           </div>
         </div>
       </section>
@@ -309,187 +310,187 @@
       <!-- ==================== 5. 8K HDR 画质增强 ==================== -->
       <section id="tab-enhancer" class="tab-panel">
         <div class="card fx-beam">
-          <h2>✨ 画质增强总控与预设</h2>
-          <p class="desc">移植自 B站8K HDR画质增强器：仅在 YouTube <code>/watch</code> 视频页运行，<b>默认关闭（零 GPU 占用）</b>。遇到 DRM 受保护影片会自动停用。</p>
-          <label class="row"><span>启用 WebGL 画质增强</span><input type="checkbox" id="enh-enabled"></label>
-          <label class="row"><span>自适应亮度微调（避开黑边、有界偏移）</span><input type="checkbox" id="enh-auto-brightness"></label>
+          <h2 data-i18n="opt.enh.masterTitle">✨ 画质增强总控与预设</h2>
+          <p class="desc"><span data-i18n="opt.enh.masterDesc1">移植自 B站8K HDR画质增强器：仅在 YouTube </span><code>/watch</code><span data-i18n="opt.enh.masterDesc2"> 视频页运行，</span><b data-i18n="opt.enh.masterDescBold">默认关闭（零 GPU 占用）</b><span data-i18n="opt.enh.masterDesc3">。遇到 DRM 受保护影片会自动停用。</span></p>
+          <label class="row"><span data-i18n="opt.enh.enabled">启用 WebGL 画质增强</span><input type="checkbox" id="enh-enabled"></label>
+          <label class="row"><span data-i18n="opt.enh.autoBrightness">自适应亮度微调（避开黑边、有界偏移）</span><input type="checkbox" id="enh-auto-brightness"></label>
           <div class="preset-row" id="enh-preset-row">
-            <button class="preset" data-preset="off" type="button">关闭<small>原始画质</small></button>
-            <button class="preset" data-preset="repair" type="button">修复<small>中性去块+降噪</small></button>
-            <button class="preset" data-preset="balanced" type="button">均衡<small>日常推荐</small></button>
-            <button class="preset" data-preset="cinema" type="button">影院<small>柔和电影感</small></button>
-            <button class="preset" data-preset="hdr" type="button">HDR<small>ACES + PQ</small></button>
-            <button class="preset" data-preset="dolby" type="button">杜比视界<small>真 ST.2084 PQ</small></button>
-            <button class="preset" data-preset="extreme" type="button">极致 8K<small>2.5× 倍率渲染</small></button>
-            <button class="preset" data-preset="ai" type="button">AI 超分<small>本地卷积残差</small></button>
+            <button class="preset" data-preset="off" type="button"><span data-i18n="preset.off.name">关闭</span><small data-i18n="preset.off.sub">原始画质</small></button>
+            <button class="preset" data-preset="repair" type="button"><span data-i18n="preset.repair.name">修复</span><small data-i18n="preset.repair.sub">中性去块+降噪</small></button>
+            <button class="preset" data-preset="balanced" type="button"><span data-i18n="preset.balanced.name">均衡</span><small data-i18n="preset.balanced.sub">日常推荐</small></button>
+            <button class="preset" data-preset="cinema" type="button"><span data-i18n="preset.cinema.name">影院</span><small data-i18n="preset.cinema.sub">柔和电影感</small></button>
+            <button class="preset" data-preset="hdr" type="button"><span data-i18n="preset.hdr.name">HDR</span><small data-i18n="preset.hdr.sub">ACES + PQ</small></button>
+            <button class="preset" data-preset="dolby" type="button"><span data-i18n="preset.dolby.name">杜比视界</span><small data-i18n="preset.dolby.sub">真 ST.2084 PQ</small></button>
+            <button class="preset" data-preset="extreme" type="button"><span data-i18n="preset.extreme.optName">极致 8K</span><small data-i18n="preset.extreme.sub">2.5× 倍率渲染</small></button>
+            <button class="preset" data-preset="ai" type="button"><span data-i18n="preset.ai.name">AI 超分</span><small data-i18n="preset.ai.sub">本地卷积残差</small></button>
           </div>
           <div class="btn-row">
-            <button class="btn" id="enh-reset" type="button">恢复画质默认参数</button>
+            <button class="btn" id="enh-reset" type="button" data-i18n="opt.enh.reset">恢复画质默认参数</button>
           </div>
         </div>
 
         <div class="card">
-          <h2>🎨 画面调校</h2>
-          <label class="row"><span>锐化强度（CAS）</span><b class="val" id="val-sharpness">0.60</b><input type="range" id="enh-sharpness" min="0" max="1.5" step="0.05"></label>
-          <label class="row"><span>对比度（S 曲线）</span><b class="val" id="val-contrast">0.04</b><input type="range" id="enh-contrast" min="0" max="0.5" step="0.01"></label>
-          <label class="row"><span>饱和度</span><b class="val" id="val-saturation">0.05</b><input type="range" id="enh-saturation" min="0" max="0.6" step="0.01"></label>
-          <label class="row"><span>自然饱和度</span><b class="val" id="val-vibrance">0.08</b><input type="range" id="enh-vibrance" min="0" max="0.6" step="0.01"></label>
-          <label class="row"><span>亮度微调</span><b class="val" id="val-brightness">0.02</b><input type="range" id="enh-brightness" min="0" max="0.4" step="0.01"></label>
-          <label class="row"><span>色调曲线</span><b class="val" id="val-toneCurve">0.03</b><input type="range" id="enh-toneCurve" min="0" max="0.3" step="0.01"></label>
-          <label class="row"><span>细节增强</span><b class="val" id="val-detail">0.12</b><input type="range" id="enh-detail" min="0" max="0.5" step="0.01"></label>
-          <label class="row"><span>去色带抖动</span><input type="checkbox" id="enh-dither"></label>
+          <h2 data-i18n="opt.enh.tuneTitle">🎨 画面调校</h2>
+          <label class="row"><span data-i18n="opt.enh.sharpness">锐化强度（CAS）</span><b class="val" id="val-sharpness">0.60</b><input type="range" id="enh-sharpness" min="0" max="1.5" step="0.05"></label>
+          <label class="row"><span data-i18n="opt.enh.contrast">对比度（S 曲线）</span><b class="val" id="val-contrast">0.04</b><input type="range" id="enh-contrast" min="0" max="0.5" step="0.01"></label>
+          <label class="row"><span data-i18n="opt.enh.saturation">饱和度</span><b class="val" id="val-saturation">0.05</b><input type="range" id="enh-saturation" min="0" max="0.6" step="0.01"></label>
+          <label class="row"><span data-i18n="opt.enh.vibrance">自然饱和度</span><b class="val" id="val-vibrance">0.08</b><input type="range" id="enh-vibrance" min="0" max="0.6" step="0.01"></label>
+          <label class="row"><span data-i18n="opt.enh.brightness">亮度微调</span><b class="val" id="val-brightness">0.02</b><input type="range" id="enh-brightness" min="0" max="0.4" step="0.01"></label>
+          <label class="row"><span data-i18n="opt.enh.toneCurve">色调曲线</span><b class="val" id="val-toneCurve">0.03</b><input type="range" id="enh-toneCurve" min="0" max="0.3" step="0.01"></label>
+          <label class="row"><span data-i18n="opt.enh.detail">细节增强</span><b class="val" id="val-detail">0.12</b><input type="range" id="enh-detail" min="0" max="0.5" step="0.01"></label>
+          <label class="row"><span data-i18n="opt.enh.dither">去色带抖动</span><input type="checkbox" id="enh-dither"></label>
         </div>
 
         <div class="card">
-          <h2>🩹 修复与降噪</h2>
-          <label class="row"><span>保边降噪</span><b class="val" id="val-denoise">0.20</b><input type="range" id="enh-denoise" min="0" max="1" step="0.01"></label>
-          <label class="row"><span>修复强度</span><b class="val" id="val-repair">0.35</b><input type="range" id="enh-repair" min="0" max="1" step="0.05"></label>
-          <label class="row"><span>去块效应（8×8）</span><b class="val" id="val-deblock">0.45</b><input type="range" id="enh-deblock" min="0" max="1" step="0.05"></label>
-          <label class="row"><span>时域降噪（运动补偿）</span><b class="val" id="val-temporal">0.22</b><input type="range" id="enh-temporal" min="0" max="1" step="0.01"></label>
+          <h2 data-i18n="opt.enh.repairTitle">🩹 修复与降噪</h2>
+          <label class="row"><span data-i18n="opt.enh.denoise">保边降噪</span><b class="val" id="val-denoise">0.20</b><input type="range" id="enh-denoise" min="0" max="1" step="0.01"></label>
+          <label class="row"><span data-i18n="opt.enh.repair">修复强度</span><b class="val" id="val-repair">0.35</b><input type="range" id="enh-repair" min="0" max="1" step="0.05"></label>
+          <label class="row"><span data-i18n="opt.enh.deblock">去块效应（8×8）</span><b class="val" id="val-deblock">0.45</b><input type="range" id="enh-deblock" min="0" max="1" step="0.05"></label>
+          <label class="row"><span data-i18n="opt.enh.temporal">时域降噪（运动补偿）</span><b class="val" id="val-temporal">0.22</b><input type="range" id="enh-temporal" min="0" max="1" step="0.01"></label>
         </div>
 
         <div class="card">
-          <h2>🌟 HDR 与杜比视界（PQ 管线）</h2>
-          <label class="row"><span>HDR 色调映射（ACES）</span><b class="val" id="val-hdrStrength">0.00</b><input type="range" id="enh-hdrStrength" min="0" max="1" step="0.05"></label>
-          <label class="row"><span>杜比视界 PQ 管线</span>
-            <select id="enh-dvMode"><option value="0">关闭</option><option value="1">开启</option></select>
+          <h2 data-i18n="opt.enh.hdrTitle">🌟 HDR 与杜比视界（PQ 管线）</h2>
+          <label class="row"><span data-i18n="opt.enh.hdrStrength">HDR 色调映射（ACES）</span><b class="val" id="val-hdrStrength">0.00</b><input type="range" id="enh-hdrStrength" min="0" max="1" step="0.05"></label>
+          <label class="row"><span data-i18n="opt.enh.dvMode">杜比视界 PQ 管线</span>
+            <select id="enh-dvMode"><option value="0" data-i18n="opt.enh.optOff">关闭</option><option value="1" data-i18n="opt.enh.optOn">开启</option></select>
           </label>
-          <label class="row"><span>杜比视界强度</span><b class="val" id="val-dvStrength">0.85</b><input type="range" id="enh-dvStrength" min="0" max="1" step="0.05"></label>
-          <label class="row"><span>动态色阶（拉黑白点）</span><input type="checkbox" id="enh-dynLevels"></label>
+          <label class="row"><span data-i18n="opt.enh.dvStrength">杜比视界强度</span><b class="val" id="val-dvStrength">0.85</b><input type="range" id="enh-dvStrength" min="0" max="1" step="0.05"></label>
+          <label class="row"><span data-i18n="opt.enh.dynLevels">动态色阶（拉黑白点）</span><input type="checkbox" id="enh-dynLevels"></label>
         </div>
 
         <div class="card">
-          <h2>🤖 AI 超分降噪与性能</h2>
-          <label class="row"><span>本地卷积推理模式</span>
-            <select id="enh-dlMode"><option value="0">关闭</option><option value="1">每帧</option><option value="2">隔帧（省一半算力）</option></select>
+          <h2 data-i18n="opt.enh.aiTitle">🤖 AI 超分降噪与性能</h2>
+          <label class="row"><span data-i18n="opt.enh.dlMode">本地卷积推理模式</span>
+            <select id="enh-dlMode"><option value="0" data-i18n="opt.enh.dlOff">关闭</option><option value="1" data-i18n="opt.enh.dlEvery">每帧</option><option value="2" data-i18n="opt.enh.dlAlt">隔帧（省一半算力）</option></select>
           </label>
-          <label class="row"><span>超分残差强度</span><b class="val" id="val-dlStrength">0.60</b><input type="range" id="enh-dlStrength" min="0" max="1" step="0.05"></label>
-          <label class="row"><span>推理宽度上限（px）</span><b class="val" id="val-dlCap">1440</b><input type="range" id="enh-dlCap" min="640" max="3840" step="120"></label>
-          <label class="row"><span>内部渲染倍率</span>
-            <select id="enh-renderScale"><option value="1">1.0×（原始尺寸）</option><option value="1.5">1.5×</option><option value="2">2.0×</option><option value="2.5">2.5×（极致）</option><option value="0.85">0.85×（省电）</option><option value="0.75">0.75×（流畅）</option></select>
+          <label class="row"><span data-i18n="opt.enh.dlStrength">超分残差强度</span><b class="val" id="val-dlStrength">0.60</b><input type="range" id="enh-dlStrength" min="0" max="1" step="0.05"></label>
+          <label class="row"><span data-i18n="opt.enh.dlCap">推理宽度上限（px）</span><b class="val" id="val-dlCap">1440</b><input type="range" id="enh-dlCap" min="640" max="3840" step="120"></label>
+          <label class="row"><span data-i18n="opt.enh.renderScale">内部渲染倍率</span>
+            <select id="enh-renderScale"><option value="1" data-i18n="opt.enh.scale1">1.0×（原始尺寸）</option><option value="1.5">1.5×</option><option value="2">2.0×</option><option value="2.5" data-i18n="opt.enh.scale25">2.5×（极致）</option><option value="0.85" data-i18n="opt.enh.scale085">0.85×（省电）</option><option value="0.75" data-i18n="opt.enh.scale075">0.75×（流畅）</option></select>
           </label>
-          <label class="row"><span>自适应性能（掉帧自动降档）</span><input type="checkbox" id="enh-autoPerf"></label>
+          <label class="row"><span data-i18n="opt.enh.autoPerf">自适应性能（掉帧自动降档）</span><input type="checkbox" id="enh-autoPerf"></label>
         </div>
       </section>
 
       <!-- ==================== 6. AI 烤肉字幕 ==================== -->
       <section id="tab-subtitle" class="tab-panel">
         <div class="card fx-beam">
-          <h2>🌐 免 Key 谷歌自动翻译（标题 / 简介 / 评论 / 自带字幕）</h2>
-          <p class="desc">使用双通道谷歌翻译（<code>translate.googleapis.com</code> + <code>clients5.google.com</code> 容灾）自动翻译外语与粤语/闽南语内容，全程接入本机二次元 / 日曲 / 英文 / 粤语 / 闽南语语料矫正，无需填写 API Key。</p>
-          <label class="row"><span>启用自动谷歌翻译</span><input type="checkbox" id="tr-enabled"></label>
-          <label class="row"><span>自动翻译视频标题（播放页 + 首页/推荐栏/播放列表）</span><input type="checkbox" id="tr-titles"></label>
-          <label class="row"><span>自动翻译评论区</span><input type="checkbox" id="tr-comments"></label>
-          <label class="row"><span>自动翻译视频简介</span><input type="checkbox" id="tr-desc"></label>
-          <label class="row"><span>自动拉取并翻译 YouTube 自带外语字幕（CC / 自动字幕）</span><input type="checkbox" id="tr-captions"></label>
-          <label class="row"><span>无自带字幕的歌曲/MV 自动匹配 LRCLIB 免费同步歌词并翻译</span><input type="checkbox" id="tr-auto-lyrics"></label>
-          <label class="row"><span>双语对照显示（关闭时弱化原文突出中文）</span><input type="checkbox" id="tr-bilingual"></label>
+          <h2 data-i18n="opt.sub.trTitle">🌐 免 Key 谷歌自动翻译（标题 / 简介 / 评论 / 自带字幕）</h2>
+          <p class="desc"><span data-i18n="opt.sub.trDesc1">使用双通道谷歌翻译（</span><code>translate.googleapis.com</code><span data-i18n="opt.sub.trDesc2"> + </span><code>clients5.google.com</code><span data-i18n="opt.sub.trDesc3"> 容灾）自动翻译外语与粤语/闽南语内容，全程接入本机二次元 / 日曲 / 英文 / 粤语 / 闽南语语料矫正，无需填写 API Key。</span></p>
+          <label class="row"><span data-i18n="opt.sub.trEnabled">启用自动谷歌翻译</span><input type="checkbox" id="tr-enabled"></label>
+          <label class="row"><span data-i18n="opt.sub.trTitles">自动翻译视频标题（播放页 + 首页/推荐栏/播放列表）</span><input type="checkbox" id="tr-titles"></label>
+          <label class="row"><span data-i18n="opt.sub.trComments">自动翻译评论区</span><input type="checkbox" id="tr-comments"></label>
+          <label class="row"><span data-i18n="opt.sub.trDesc">自动翻译视频简介</span><input type="checkbox" id="tr-desc"></label>
+          <label class="row"><span data-i18n="opt.sub.trCaptions">自动拉取并翻译 YouTube 自带外语字幕（CC / 自动字幕）</span><input type="checkbox" id="tr-captions"></label>
+          <label class="row"><span data-i18n="opt.sub.trAutoLyrics">无自带字幕的歌曲/MV 自动匹配 LRCLIB 免费同步歌词并翻译</span><input type="checkbox" id="tr-auto-lyrics"></label>
+          <label class="row"><span data-i18n="opt.sub.trBilingual">双语对照显示（关闭时弱化原文突出中文）</span><input type="checkbox" id="tr-bilingual"></label>
         </div>
 
         <div class="card">
-          <h2>🎙 本机离线语音识别（Whisper · 免 API Key）</h2>
-          <p class="desc">完全本机运行、无限额。兼容 B站优化助手 ASR 服务（<code>127.0.0.1:8091</code>）、<code>faster-whisper-server</code> / <code>whisper.cpp</code> 以及插件附带的 <code>tools/local-whisper-server.py</code>；识别后的原文自动走免 Key 谷歌翻译与语料矫正。</p>
-          <label class="row"><span>字幕引擎策略</span>
+          <h2 data-i18n="opt.sub.asrTitle">🎙 本机离线语音识别（Whisper · 免 API Key）</h2>
+          <p class="desc"><span data-i18n="opt.sub.asrDesc1">完全本机运行、无限额。兼容 B站优化助手 ASR 服务（</span><code>127.0.0.1:8091</code><span data-i18n="opt.sub.asrDesc2">）、</span><code>faster-whisper-server</code><span data-i18n="opt.sub.asrDesc3"> / </span><code>whisper.cpp</code><span data-i18n="opt.sub.asrDesc4"> 以及插件附带的 </span><code>tools/local-whisper-server.py</code><span data-i18n="opt.sub.asrDesc5">；识别后的原文自动走免 Key 谷歌翻译与语料矫正。</span></p>
+          <label class="row"><span data-i18n="opt.sub.engine">字幕引擎策略</span>
             <select id="sub-engine">
-              <option value="auto">自动（有 Key 用 Gemini，无 Key 走本机离线）</option>
-              <option value="local">仅免 Key（LRCLIB 歌词 + 本机 Whisper）</option>
-              <option value="gemini">仅 Gemini API</option>
+              <option value="auto" data-i18n="opt.sub.engineAuto">自动（有 Key 用 Gemini，无 Key 走本机离线）</option>
+              <option value="local" data-i18n="opt.sub.engineLocal">仅免 Key（LRCLIB 歌词 + 本机 Whisper）</option>
+              <option value="gemini" data-i18n="opt.sub.engineGemini">仅 Gemini API</option>
             </select>
           </label>
-          <label class="row"><span>启用本机离线 Whisper 语音识别</span><input type="checkbox" id="sub-local-asr-enabled"></label>
-          <label class="row"><span>无内置字幕且无匹配歌词时，若本机 Whisper 在线则自动开启离线同传</span><input type="checkbox" id="sub-auto-local-asr"></label>
-          <label class="row"><span>本机服务地址</span>
+          <label class="row"><span data-i18n="opt.sub.localAsrEnabled">启用本机离线 Whisper 语音识别</span><input type="checkbox" id="sub-local-asr-enabled"></label>
+          <label class="row"><span data-i18n="opt.sub.autoLocalAsr">无内置字幕且无匹配歌词时，若本机 Whisper 在线则自动开启离线同传</span><input type="checkbox" id="sub-auto-local-asr"></label>
+          <label class="row"><span data-i18n="opt.sub.localAsrUrl">本机服务地址</span>
             <input type="text" id="sub-local-asr-url" placeholder="http://127.0.0.1:8091" style="max-width:260px;flex:1">
           </label>
           <div class="btn-row">
-            <button class="btn" id="sub-test-asr" type="button">检测本机 Whisper</button>
+            <button class="btn" id="sub-test-asr" type="button" data-i18n="opt.sub.testAsr">检测本机 Whisper</button>
             <span class="hint-inline" id="sub-test-asr-status"></span>
           </div>
         </div>
 
         <div class="card">
-          <h2>🔥 Gemini API 配置</h2>
-          <p class="desc">仅在填写你自己的 Gemini API Key 并手动点击「整片烤」或「同传」时发起请求。API Key 只存在本机扩展存储，不上传第三方。</p>
+          <h2 data-i18n="opt.sub.geminiTitle">🔥 Gemini API 配置</h2>
+          <p class="desc" data-i18n="opt.sub.geminiDesc">仅在填写你自己的 Gemini API Key 并手动点击「整片烤」或「同传」时发起请求。API Key 只存在本机扩展存储，不上传第三方。</p>
           <div class="add-row">
-            <input type="password" id="sub-api-key" placeholder="粘贴你的 Gemini API Key（AIza...）" autocomplete="off">
-            <button class="btn" id="sub-api-key-toggle" type="button">显示</button>
+            <input type="password" id="sub-api-key" placeholder="粘贴你的 Gemini API Key（AIza...）" data-i18n-placeholder="opt.sub.apiKeyPh" autocomplete="off">
+            <button class="btn" id="sub-api-key-toggle" type="button" data-i18n="common.show">显示</button>
           </div>
-          <label class="row"><span>接口 Base URL（可填代理）</span>
+          <label class="row"><span data-i18n="opt.sub.baseUrl">接口 Base URL（可填代理）</span>
             <input type="text" id="sub-base-url" placeholder="https://generativelanguage.googleapis.com" style="max-width:300px;flex:1">
           </label>
-          <label class="row"><span>模型</span>
+          <label class="row"><span data-i18n="opt.sub.model">模型</span>
             <div style="display:flex;gap:8px;align-items:center">
               <select id="sub-model">
-                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（省额度首选）</option>
+                <option value="gemini-3.5-flash-lite" data-i18n="opt.sub.modelLite">gemini-3.5-flash-lite（省额度首选）</option>
                 <option value="gemini-3.6-flash">gemini-3.6-flash</option>
                 <option value="gemini-4-hydrogen">gemini-4-hydrogen</option>
                 <option value="gemini-3.8-flash">gemini-3.8-flash</option>
-                <option value="custom">自定义模型名</option>
+                <option value="custom" data-i18n="opt.sub.modelCustom">自定义模型名</option>
               </select>
-              <input type="text" id="sub-model-custom" placeholder="自定义模型 ID" style="width:160px;display:none">
+              <input type="text" id="sub-model-custom" placeholder="自定义模型 ID" data-i18n-placeholder="opt.sub.modelCustomPh" style="width:160px;display:none">
             </div>
           </label>
-          <label class="row"><span>接口协议</span>
+          <label class="row"><span data-i18n="opt.sub.apiMode">接口协议</span>
             <select id="sub-api-mode">
-              <option value="auto">自动（优先 Interactions，失败回退 generateContent）</option>
-              <option value="interactions">仅 v1beta/interactions</option>
-              <option value="generateContent">仅 v1beta/generateContent</option>
+              <option value="auto" data-i18n="opt.sub.apiModeAuto">自动（优先 Interactions，失败回退 generateContent）</option>
+              <option value="interactions" data-i18n="opt.sub.apiModeInteractions">仅 v1beta/interactions</option>
+              <option value="generateContent" data-i18n="opt.sub.apiModeGenerate">仅 v1beta/generateContent</option>
             </select>
           </label>
           <div class="btn-row">
-            <button class="btn primary fx-magnetic" id="sub-test-api" type="button">测试连接</button>
+            <button class="btn primary fx-magnetic" id="sub-test-api" type="button" data-i18n="opt.sub.testApi">测试连接</button>
             <span class="hint-inline" id="sub-test-status"></span>
           </div>
         </div>
 
         <div class="card">
-          <h2>⚙ 烤肉策略与双语显示</h2>
-          <label class="row"><span>启用播放器双语字幕叠层</span><input type="checkbox" id="sub-enabled"></label>
-          <label class="row"><span>默认显示模式</span>
+          <h2 data-i18n="opt.sub.policyTitle">⚙ 烤肉策略与双语显示</h2>
+          <label class="row"><span data-i18n="opt.sub.enabled">启用播放器双语字幕叠层</span><input type="checkbox" id="sub-enabled"></label>
+          <label class="row"><span data-i18n="opt.sub.displayMode">默认显示模式</span>
             <select id="sub-display-mode">
-              <option value="bilingual">双语（中文 + 原语言）</option>
-              <option value="zh">仅中文</option>
-              <option value="orig">仅原语言</option>
-              <option value="off">隐藏</option>
+              <option value="bilingual" data-i18n="opt.sub.dmBilingual">双语（中文 + 原语言）</option>
+              <option value="zh" data-i18n="opt.sub.dmZh">仅中文</option>
+              <option value="orig" data-i18n="opt.sub.dmOrig">仅原语言</option>
+              <option value="off" data-i18n="opt.sub.dmOff">隐藏</option>
             </select>
           </label>
-          <label class="row"><span>翻译风格预设</span>
+          <label class="row"><span data-i18n="opt.sub.styleMode">翻译风格预设</span>
             <select id="sub-style-mode">
-              <option value="auto">自动识别（推荐）</option>
-              <option value="acg">二次元 · 番剧 · VTuber</option>
-              <option value="song">日语歌曲 · 歌词意译</option>
-              <option value="en">英文口语 · YouTube 熟肉</option>
-              <option value="yue">粤语 · 港剧 · 粤语歌</option>
-              <option value="nan">闽南语 · 台语 · 台语歌</option>
-              <option value="general">通用口播</option>
+              <option value="auto" data-i18n="opt.sub.smAuto">自动识别（推荐）</option>
+              <option value="acg" data-i18n="opt.sub.smAcg">二次元 · 番剧 · VTuber</option>
+              <option value="song" data-i18n="opt.sub.smSong">日语歌曲 · 歌词意译</option>
+              <option value="en" data-i18n="opt.sub.smEn">英文口语 · YouTube 熟肉</option>
+              <option value="yue" data-i18n="opt.sub.smYue">粤语 · 港剧 · 粤语歌</option>
+              <option value="nan" data-i18n="opt.sub.smNan">闽南语 · 台语 · 台语歌</option>
+              <option value="general" data-i18n="opt.sub.smGeneral">通用口播</option>
             </select>
           </label>
-          <label class="row"><span>整片烤单段时长（秒，60–900）</span>
+          <label class="row"><span data-i18n="opt.sub.segmentSec">整片烤单段时长（秒，60–900）</span>
             <input type="number" id="sub-segment-sec" min="60" max="900" step="30" style="width:90px">
           </label>
-          <label class="row"><span>实时同传切片时长（秒，4–20）</span>
+          <label class="row"><span data-i18n="opt.sub.liveChunkSec">实时同传切片时长（秒，4–20）</span>
             <input type="number" id="sub-live-chunk-sec" min="4" max="20" step="1" style="width:90px">
           </label>
-          <label class="row"><span>整片烤仅分析音轨（省 3–5× token，需 Interactions API）</span><input type="checkbox" id="sub-audio-only"></label>
-          <label class="row"><span>公开链接直读失败时自动切换实时同传</span><input type="checkbox" id="sub-auto-fallback"></label>
-          <label class="row"><span>字幕字号（px）</span><b class="val" id="val-sub-font-size">20</b><input type="range" id="sub-font-size" min="14" max="36" step="1"></label>
+          <label class="row"><span data-i18n="opt.sub.audioOnly">整片烤仅分析音轨（省 3–5× token，需 Interactions API）</span><input type="checkbox" id="sub-audio-only"></label>
+          <label class="row"><span data-i18n="opt.sub.autoFallback">公开链接直读失败时自动切换实时同传</span><input type="checkbox" id="sub-auto-fallback"></label>
+          <label class="row"><span data-i18n="opt.sub.fontSize">字幕字号（px）</span><b class="val" id="val-sub-font-size">20</b><input type="range" id="sub-font-size" min="14" max="36" step="1"></label>
         </div>
 
         <div class="card">
-          <h2>🌐 多语种与方言增强语料 / 自定义术语词典</h2>
-          <p class="desc" id="sub-corpus-stats">已内置二次元、VTuber、日语歌曲、英文俚语、粤语与闽南语/台语增强术语词典及熟肉示范句（Few-shot），烤肉时按标题与风格动态注入 Prompt；也可在下方补充你自己的专有名词表。</p>
-          <textarea id="sub-custom-glossary" rows="5" placeholder="每行一条：原文=译文（支持 = / ： / ->）&#10;例如：&#10;推し=主推&#10;まのさば=魔法少女的魔女审判" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.5;resize:vertical;"></textarea>
+          <h2 data-i18n="opt.sub.corpusTitle">🌐 多语种与方言增强语料 / 自定义术语词典</h2>
+          <p class="desc" id="sub-corpus-stats" data-i18n="opt.sub.corpusDefault">已内置二次元、VTuber、日语歌曲、英文俚语、粤语与闽南语/台语增强术语词典及熟肉示范句（Few-shot），烤肉时按标题与风格动态注入 Prompt；也可在下方补充你自己的专有名词表。</p>
+          <textarea id="sub-custom-glossary" rows="5" placeholder="每行一条：原文=译文（支持 = / ： / ->）&#10;例如：&#10;推し=主推&#10;まのさば=魔法少女的魔女审判" data-i18n-placeholder="opt.sub.glossaryPh" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.5;resize:vertical;"></textarea>
           <div class="btn-row" style="margin-top:8px">
-            <span class="hint-inline">自定义词条：<b id="sub-glossary-count">0</b> 条（保存即时生效）</span>
+            <span class="hint-inline"><span data-i18n="opt.sub.glossaryCountPre">自定义词条：</span><b id="sub-glossary-count">0</b><span data-i18n="opt.sub.glossaryCountPost"> 条（保存即时生效）</span></span>
           </div>
         </div>
 
         <div class="card">
-          <h2>💾 本地熟肉缓存 <span id="sub-cache-count" class="count"></span></h2>
-          <p class="desc">烤好的字幕会自动缓存到本机（最多 40 部，LRU），下次打开同一视频直接加载，避免重复消耗 API 额度。</p>
+          <h2><span data-i18n="opt.sub.cacheTitle">💾 本地熟肉缓存</span> <span id="sub-cache-count" class="count"></span></h2>
+          <p class="desc" data-i18n="opt.sub.cacheDesc">烤好的字幕会自动缓存到本机（最多 40 部，LRU），下次打开同一视频直接加载，避免重复消耗 API 额度。</p>
           <div class="recent-list" id="sub-cache-list"></div>
           <div class="btn-row">
-            <button class="btn" id="sub-cache-clear" type="button">清空字幕缓存</button>
+            <button class="btn" id="sub-cache-clear" type="button" data-i18n="opt.sub.cacheClear">清空字幕缓存</button>
           </div>
         </div>
       </section>
@@ -497,12 +498,12 @@
       <!-- ==================== 7. 数据与提示 ==================== -->
       <section id="tab-data" class="tab-panel">
         <div class="card fx-beam">
-          <h2>📦 配置备份与导入</h2>
-          <p class="desc">支持导出/导入完整 JSON 配置备份，或从 TXT/CSV（每行一个频道名/@handle/UC ID）批量导入屏蔽频道。</p>
+          <h2 data-i18n="opt.data.title">📦 配置备份与导入</h2>
+          <p class="desc" data-i18n="opt.data.desc">支持导出/导入完整 JSON 配置备份，或从 TXT/CSV（每行一个频道名/@handle/UC ID）批量导入屏蔽频道。</p>
           <div class="btn-row">
-            <button class="btn primary fx-magnetic" id="export-config" type="button">📤 导出完整配置 JSON</button>
-            <button class="btn" id="import-config" type="button">📥 导入配置 / 频道列表</button>
-            <button class="btn" id="import-prefs-only" type="button">💖 仅导入喜好偏好（忽略屏蔽/不喜欢）</button>
+            <button class="btn primary fx-magnetic" id="export-config" type="button" data-i18n="opt.data.export">📤 导出完整配置 JSON</button>
+            <button class="btn" id="import-config" type="button" data-i18n="opt.data.import">📥 导入配置 / 频道列表</button>
+            <button class="btn" id="import-prefs-only" type="button" data-i18n="opt.data.importPrefsOnly">💖 仅导入喜好偏好（忽略屏蔽/不喜欢）</button>
             <input type="file" id="import-file-input" accept=".json,.txt,.csv" hidden>
             <input type="file" id="import-prefs-input" accept=".json" hidden>
           </div>
@@ -510,25 +511,26 @@
         </div>
 
         <div class="card">
-          <h2>💡 使用提示</h2>
+          <h2 data-i18n="opt.data.tipsTitle">💡 使用提示</h2>
           <ul class="tips">
-            <li>过滤、学习、聚类、洞察、WebGL 画质增强与卷积超分<b>100% 在本机执行</b>；「AI 烤肉字幕」仅在你填写 Gemini API Key 并手动触发时调用你指定的接口。</li>
-            <li>右上角可一键切换<b>极光暗夜 / 浅色新拟态</b>双主题，或切换<b>动效全开 / 精简模式</b>。</li>
-            <li>按 <code>/</code> 可快速聚焦右上角搜索框，跨所有分组查找设置项，按 <code>Esc</code> 清空。</li>
-            <li>8K HDR 画质增强默认关闭，开启后只在 YouTube <code>/watch</code> 页面挂载 canvas，绝不遮挡字幕、进度条与点击暂停。</li>
-            <li>AI 超分需要 WebGL2 + 浮点渲染目标，不支持的设备会自动退回解析式两 pass。</li>
+            <li><span data-i18n="opt.data.tip1a">过滤、学习、聚类、洞察、WebGL 画质增强与卷积超分</span><b data-i18n="opt.data.tip1b">100% 在本机执行</b><span data-i18n="opt.data.tip1c">；「AI 烤肉字幕」仅在你填写 Gemini API Key 并手动触发时调用你指定的接口。</span></li>
+            <li><span data-i18n="opt.data.tip2a">右上角可一键切换</span><b data-i18n="opt.data.tip2b">浅色毛玻璃 / 深色毛玻璃</b><span data-i18n="opt.data.tip2c">双主题，或切换</span><b data-i18n="opt.data.tip2d">动效全开 / 精简模式</b><span data-i18n="opt.data.tip2e">。</span></li>
+            <li><span data-i18n="opt.data.tip3a">按 </span><code>/</code><span data-i18n="opt.data.tip3b"> 可快速聚焦右上角搜索框，跨所有分组查找设置项，按 </span><code>Esc</code><span data-i18n="opt.data.tip3c"> 清空。</span></li>
+            <li><span data-i18n="opt.data.tip4a">8K HDR 画质增强默认关闭，开启后只在 YouTube </span><code>/watch</code><span data-i18n="opt.data.tip4b"> 页面挂载 canvas，绝不遮挡字幕、进度条与点击暂停。</span></li>
+            <li data-i18n="opt.data.tip5">AI 超分需要 WebGL2 + 浮点渲染目标，不支持的设备会自动退回解析式两 pass。</li>
           </ul>
         </div>
       </section>
     </div>
 
     <footer class="foot">
-      <span id="save-status" class="status">改动即时生效，无需刷新页面</span>
-      <button class="btn primary fx-magnetic" id="save-all" type="button">保存所有设置</button>
+      <span id="save-status" class="status" data-i18n="opt.foot.statusDefault">改动即时生效，无需刷新页面</span>
+      <button class="btn primary fx-magnetic" id="save-all" type="button" data-i18n="opt.foot.saveAll">保存所有设置</button>
     </footer>
   </main>
 </div>
 
+<script src="i18n.js"></script>
 <script src="ml/interest-ml.js"></script>
 <script src="enhancer.js"></script>
 <script src="acg-corpus.js"></script>

@@ -138,6 +138,8 @@ function makeEnv(settings, pathname) {
   sandbox.window.document = document;
   sandbox.window.location = sandbox.location;
   vm.createContext(sandbox);
+  const i18nCode = fs.readFileSync(path.join(pluginDir, 'i18n.js'), 'utf8');
+  vm.runInContext(i18nCode, sandbox);
   return { sandbox, messages, document, settings };
 }
 
@@ -1396,9 +1398,9 @@ function baseSettings(over) {
       Roast.onNavigate();
     });
 
-    check('manifest v2.4.5 包含 Google 翻译域权限并按序注入 page-translate.js', () => {
+    check('manifest v2.5.0 包含 Google 翻译域权限并按序注入 page-translate.js', () => {
       const mf = JSON.parse(fs.readFileSync(path.join(pluginDir, 'manifest.json'), 'utf8'));
-      assert.strictEqual(mf.version, '2.4.5');
+      assert.strictEqual(mf.version, '2.5.0');
       assert.ok(mf.host_permissions.includes('https://translate.googleapis.com/*'));
       assert.ok(mf.host_permissions.includes('https://clients5.google.com/*'));
       const js = mf.content_scripts[0].js;
@@ -1477,15 +1479,15 @@ function baseSettings(over) {
       Roast.applyConfig({ engine: 'auto', apiKey: '', localAsrEnabled: true });
     });
 
-    check('manifest v2.4.5 含 lrclib 与 127.0.0.1:8091 权限、autoLocalAsr 默认开启且核心脚本零违规', () => {
+    check('manifest v2.5.0 含 lrclib 与 127.0.0.1:8091 权限、autoLocalAsr 默认开启且核心脚本零违规', () => {
       const mf = JSON.parse(fs.readFileSync(path.join(pluginDir, 'manifest.json'), 'utf8'));
-      assert.strictEqual(mf.version, '2.4.5');
+      assert.strictEqual(mf.version, '2.5.0');
       assert.strictEqual(Bg.DEFAULT_SUBTITLE_SETTINGS.autoLocalAsr, true);
       assert.strictEqual(typeof Roast.maybeAutoStartLocalAsr, 'function');
       assert.ok(mf.host_permissions.includes('https://lrclib.net/*'));
       assert.ok(mf.host_permissions.includes('http://127.0.0.1:8091/*'));
       assert.ok(mf.host_permissions.includes('http://localhost:8091/*'));
-      for (const f of ['content.js', 'subtitle-roast.js', 'page-translate.js', 'acg-corpus.js']) {
+      for (const f of ['i18n.js', 'content.js', 'subtitle-roast.js', 'page-translate.js', 'acg-corpus.js']) {
         const src = fs.readFileSync(path.join(pluginDir, f), 'utf8');
         assert.ok(!/\.innerHTML\b/.test(src), f + ' 不应引用 innerHTML');
         assert.ok(!/\.dataset\s*=/.test(src), f + ' 不应赋值 dataset');
@@ -1706,5 +1708,7 @@ function makeOptionsEnv(settings) {
   };
   sandbox.window.document = doc;
   vm.createContext(sandbox);
+  const i18nCode = fs.readFileSync(path.join(pluginDir, 'i18n.js'), 'utf8');
+  vm.runInContext(i18nCode, sandbox);
   return { sandbox, sent };
 }

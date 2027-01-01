@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "YouTube 最適化アシスタント",
+    "description": "Extension display name"
+  },
+  "extDescription": {
+    "message": "YouTube ホーム・おすすめ最適化 + ローカル WebGL 8K HDR 画質強化 + キー不要 Google 翻訳（タイトル/概要/コメント/字幕）+ LRCLIB 同期歌詞 + ローカル Whisper 音声認識 + 任意の Gemini AI 字幕。",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "YouTube 最適化アシスタント",
+    "description": "Toolbar button tooltip title"
+  }
+}

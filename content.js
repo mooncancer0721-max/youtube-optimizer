@@ -539,8 +539,32 @@
     return res.score >= 4 ? res : null;
   }
 
+  function isPoliticsEnabled() {
+    if (!settings || settings.hidePolitics === false) return false;
+    const i18n = getI18n();
+    if (i18n && typeof i18n.getLang === 'function' && i18n.getLang() !== 'zh-CN') return false;
+    return true;
+  }
+
+  function unhidePoliticsCards() {
+    const restore = (c) => {
+      if (!c || !c.style) return;
+      if (c.getAttribute && c.getAttribute('data-ytopt-hidden') !== 'politics') return;
+      c.style.display = '';
+      if (c.removeAttribute) {
+        c.removeAttribute('data-ytopt-hidden');
+        c.removeAttribute('data-ytopt-detail');
+      }
+      hiddenCards.delete(c);
+    };
+    Array.from(hiddenCards).forEach(restore);
+    if (typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('[data-ytopt-hidden="politics"]').forEach(restore);
+    }
+  }
+
   function processPoliticsShorts() {
-    if (!settings || !settings.enabled || settings.hidePolitics === false || settings.hideShorts || pausedUntilNav) return;
+    if (!settings || !settings.enabled || !isPoliticsEnabled() || settings.hideShorts || pausedUntilNav) return;
     if (!inFilterScope({ closest: () => null })) return;
     if (typeof document.querySelectorAll !== 'function') return;
     document.querySelectorAll('ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, ytd-reel-item-renderer').forEach(el => {
@@ -775,8 +799,8 @@
       }
     }
 
-    // 5.5) 内置建政 / 时政屏蔽（喜欢权重 ≥7 时保留）
-    if (settings.hidePolitics !== false) {
+    // 5.5) 内置建政 / 时政屏蔽（仅限简体中文界面，喜欢权重 ≥7 时保留）
+    if (isPoliticsEnabled()) {
       const pol = matchPolitics(info);
       if (pol && fav.weight < LIKE_PROTECT_WEIGHT) {
         hideCard(card, 'politics', pol.label);
@@ -2286,6 +2310,10 @@
       try {
         if (SubtitleRoast && typeof SubtitleRoast.refreshLocale === 'function') SubtitleRoast.refreshLocale();
       } catch (_e) { /* ignore */ }
+      try {
+        if (!isPoliticsEnabled()) unhidePoliticsCards();
+        else if (settings && settings.enabled && !pausedUntilNav) scanSoon();
+      } catch (_e) { /* ignore */ }
       try { updatePanel(); } catch (_e) { /* ignore */ }
     });
   }
@@ -2370,7 +2398,7 @@
     setSettings: (s) => { settings = s; pushTermsCache = null; appealWordsCache = null; },
     findCards, extractInfo, processCard, processAll, processShorts, hideCard, unhideAll,
     matchTitleKeywords, matchChannels, matchSuppressedTopic, matchSuppressedChannel,
-    matchPolitics, scorePolitics,
+    matchPolitics, scorePolitics, isPoliticsEnabled, unhidePoliticsCards,
     favMatch, favWeightOf, learnDislike, undoAction, analyzeCommonWords,
     extractHashtags, extractBracketTopics, recordDislikeTags,
     readFreshMetaKeywords, currentVideoInfo, scanComments, renderSummaryCard, createPanel,

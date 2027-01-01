@@ -1398,9 +1398,9 @@ function baseSettings(over) {
       Roast.onNavigate();
     });
 
-    check('manifest v2.5.0 包含 Google 翻译域权限并按序注入 page-translate.js', () => {
+    check('manifest v2.5.1 包含 Google 翻译域权限并按序注入 page-translate.js', () => {
       const mf = JSON.parse(fs.readFileSync(path.join(pluginDir, 'manifest.json'), 'utf8'));
-      assert.strictEqual(mf.version, '2.5.0');
+      assert.strictEqual(mf.version, '2.5.1');
       assert.ok(mf.host_permissions.includes('https://translate.googleapis.com/*'));
       assert.ok(mf.host_permissions.includes('https://clients5.google.com/*'));
       const js = mf.content_scripts[0].js;
@@ -1479,9 +1479,9 @@ function baseSettings(over) {
       Roast.applyConfig({ engine: 'auto', apiKey: '', localAsrEnabled: true });
     });
 
-    check('manifest v2.5.0 含 lrclib 与 127.0.0.1:8091 权限、autoLocalAsr 默认开启且核心脚本零违规', () => {
+    check('manifest v2.5.1 含 lrclib 与 127.0.0.1:8091 权限、autoLocalAsr 默认开启且核心脚本零违规', () => {
       const mf = JSON.parse(fs.readFileSync(path.join(pluginDir, 'manifest.json'), 'utf8'));
-      assert.strictEqual(mf.version, '2.5.0');
+      assert.strictEqual(mf.version, '2.5.1');
       assert.strictEqual(Bg.DEFAULT_SUBTITLE_SETTINGS.autoLocalAsr, true);
       assert.strictEqual(typeof Roast.maybeAutoStartLocalAsr, 'function');
       assert.ok(mf.host_permissions.includes('https://lrclib.net/*'));
@@ -1663,10 +1663,50 @@ function baseSettings(over) {
     check('options.html 与 popup.html 包含建政屏蔽开关与仅导入喜好偏好按钮', () => {
       const optHtml = fs.readFileSync(path.join(pluginDir, 'options.html'), 'utf8');
       const popHtml = fs.readFileSync(path.join(pluginDir, 'popup.html'), 'utf8');
+      assert.ok(optHtml.includes('id="row-hide-politics"'), 'options.html 缺少 row-hide-politics');
       assert.ok(optHtml.includes('id="opt-hide-politics"'), 'options.html 缺少 opt-hide-politics');
       assert.ok(optHtml.includes('id="import-prefs-only"'), 'options.html 缺少 import-prefs-only');
+      assert.ok(popHtml.includes('id="row-hide-politics"'), 'popup.html 缺少 row-hide-politics');
       assert.ok(popHtml.includes('id="q-hide-politics"'), 'popup.html 缺少 q-hide-politics');
     });
+
+    {
+      const envLang = makeEnv(baseSettings({ hidePolitics: true, hideTitleBlock: true, titleBlockKeywords: ['剧透'] }));
+      vm.runInContext(code, envLang.sandbox);
+      await tick();
+      const IL = envLang.sandbox.window.__ytoptInternals;
+      const X = envLang.sandbox.XI18N;
+      const polCard = makeCard({ title: '深度解析：中国时政与中南海权斗', channel: '某博主' });
+      const kwCard = makeCard({ title: '剧透预警：最终话剧情分析', channel: '某动漫频道' });
+      const polCardJa = makeCard({ title: '【国際政治】台湾有事と中国共産党の行方', channel: 'ニュース解説' });
+
+      check('建政隐藏仅在 zh-CN 界面启用，切换 en/ja 立即恢复建政卡片且保留其他屏蔽', () => {
+        assert.strictEqual(X.getLang(), 'zh-CN');
+        assert.strictEqual(IL.isPoliticsEnabled(), true);
+        IL.processCard(polCard.card);
+        IL.processCard(kwCard.card);
+        assert.strictEqual(polCard.card.getAttribute('data-ytopt-hidden'), 'politics');
+        assert.strictEqual(kwCard.card.getAttribute('data-ytopt-hidden'), 'keyword');
+
+        X.setLang('en');
+        assert.strictEqual(IL.isPoliticsEnabled(), false);
+        assert.strictEqual(polCard.card.getAttribute('data-ytopt-hidden'), null);
+        assert.strictEqual(polCard.card.style.display, '');
+        assert.strictEqual(kwCard.card.getAttribute('data-ytopt-hidden'), 'keyword');
+        IL.processCard(polCard.card);
+        assert.strictEqual(polCard.card.getAttribute('data-ytopt-hidden'), null);
+
+        X.setLang('ja');
+        assert.strictEqual(IL.isPoliticsEnabled(), false);
+        IL.processCard(polCardJa.card);
+        assert.strictEqual(polCardJa.card.getAttribute('data-ytopt-hidden'), null);
+
+        X.setLang('zh-CN');
+        assert.strictEqual(IL.isPoliticsEnabled(), true);
+        IL.processCard(polCard.card);
+        assert.strictEqual(polCard.card.getAttribute('data-ytopt-hidden'), 'politics');
+      });
+    }
   }
 
   console.log('\n' + (failed ? '❌ 有测试失败' : '✅ 全部通过') + '（' + passed + ' 项）');

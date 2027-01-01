@@ -61,6 +61,15 @@
 
   const Enhancer = window.YtEnhancer || null;
 
+  function syncPoliticsVisibility() {
+    const isZh = !I18N || typeof I18N.getLang !== 'function' || I18N.getLang() === 'zh-CN';
+    const row = $('row-hide-politics') || ($('q-hide-politics') && $('q-hide-politics').closest && $('q-hide-politics').closest('.q-row'));
+    if (row) {
+      row.hidden = !isZh;
+      row.style.display = isZh ? '' : 'none';
+    }
+  }
+
   function renderCounts() {
     $('enabled').checked = !!settings.enabled;
     $('s-topics').textContent = Object.keys(settings.dislikeTopics || {}).length;
@@ -71,6 +80,7 @@
 
     $('q-hide-title').checked = settings.hideTitleBlock !== false;
     if ($('q-hide-politics')) $('q-hide-politics').checked = settings.hidePolitics !== false;
+    syncPoliticsVisibility();
     $('q-hide-shorts').checked = !!settings.hideShorts;
     $('q-mark-interest').checked = settings.markInterest !== false;
     const enh = settings.enhancer || {};

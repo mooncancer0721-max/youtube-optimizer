@@ -137,11 +137,22 @@
     btn.textContent = inp.type === 'text' ? _t('common.hide', null, '隐藏') : _t('common.show', null, '显示');
   }
 
+  function syncPoliticsVisibility() {
+    const i18n = getI18n();
+    const isZh = !i18n || typeof i18n.getLang !== 'function' || i18n.getLang() === 'zh-CN';
+    const row = $('row-hide-politics') || ($('opt-hide-politics') && $('opt-hide-politics').closest && $('opt-hide-politics').closest('.row'));
+    if (row) {
+      row.hidden = !isZh;
+      row.style.display = isZh ? '' : 'none';
+    }
+  }
+
   function bindI18nSync() {
     const i18n = getI18n();
     if (i18nBound || !i18n || typeof i18n.onChange !== 'function') return;
     i18nBound = true;
     i18n.onChange(() => {
+      syncPoliticsVisibility();
       if (!settings) return;
       const glossaryEl = $('sub-custom-glossary');
       const glossaryText = glossaryEl ? glossaryEl.value : (settings.subtitle && settings.subtitle.customGlossary) || '';
@@ -184,6 +195,7 @@
     setChk('opt-hide-black', settings.hideBlack !== false);
     setChk('opt-hide-title', settings.hideTitleBlock !== false);
     setChk('opt-hide-politics', settings.hidePolitics !== false);
+    syncPoliticsVisibility();
     setChk('opt-hide-dis', settings.hideDis !== false);
 
     setChk('opt-mark-interest', settings.markInterest !== false);

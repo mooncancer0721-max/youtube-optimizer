@@ -6,7 +6,7 @@
 
 **本地优先 · 零账号侵入 · 推荐流净化 · WebGL 8K HDR · 免 Key 谷歌翻译与同步歌词 · 本机 Whisper / Gemini 烤肉**
 
-[![Release v2.5.0](https://img.shields.io/badge/Release-v2.5.0-1A73E8.svg?logo=github)](https://github.com/mooncancer0721-max/youtube-optimizer/releases/tag/v2.5.0)
+[![Release v2.5.1](https://img.shields.io/badge/Release-v2.5.1-1A73E8.svg?logo=github)](https://github.com/mooncancer0721-max/youtube-optimizer/releases/tag/v2.5.1)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-EA4335.svg)](LICENSE)
 ![Chrome MV3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4.svg?logo=googlechrome&logoColor=white)
 ![Tech: WebGL2 + Whisper](https://img.shields.io/badge/Stack-WebGL2%20%7C%20M3%20UI-FBBC05.svg)
@@ -72,13 +72,13 @@ UI 采用与 **B站优化助手**、**B站8K HDR画质增强器** 统一的 **Go
 
 ### 方式一：下载开箱即用版本（推荐）
 
-1. 前往 **[GitHub Releases（v2.5.0）](https://github.com/mooncancer0721-max/youtube-optimizer/releases/tag/v2.5.0)** 下载压缩包（`YouTube-.-v2.5.0.zip`）。
+1. 前往 **[GitHub Releases（v2.5.1）](https://github.com/mooncancer0721-max/youtube-optimizer/releases/tag/v2.5.1)** 下载压缩包（`YouTube-.-v2.5.1.zip`）。
 2. 解压至任意固定文件夹（确保根目录直接包含 `manifest.json`）。
 3. 打开 Chrome 访问 `chrome://extensions/`，开启右上角 **「开发者模式」**。
 4. 点击 **「加载已解压的扩展程序」**，选择解压后的文件夹。
 5. 打开 YouTube 即可使用；**画质增强默认关闭**，可在弹窗、右下角悬浮小窗或设置页一键开启。
 
-> **提示**：GitHub Release 附件名会自动过滤中文字符显示为 `YouTube-.-v2.5.0.zip`，包内文件完整无损。
+> **提示**：GitHub Release 附件名会自动过滤中文字符显示为 `YouTube-.-v2.5.1.zip`，包内文件完整无损。
 
 ### 方式二：从源码克隆与本地打包
 
@@ -87,7 +87,7 @@ UI 采用与 **B站优化助手**、**B站8K HDR画质增强器** 统一的 **Go
 git clone https://github.com/mooncancer0721-max/youtube-optimizer.git
 cd youtube-optimizer
 
-# 2. 打包生成 dist/YouTube-优化助手-v2.5.0.zip
+# 2. 打包生成 dist/YouTube-优化助手-v2.5.1.zip
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 ```
 
@@ -101,6 +101,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 - **完整设置页**：在顶栏右侧 `#ui-lang` 下拉框切换。
 - **YouTube 页内悬浮小窗**：点击 `中 / EN / 日` 分段按钮即时切换。
 - **浏览器扩展商店/管理页名称与描述**：通过 `_locales/{zh_CN,en,ja}/messages.json`（`default_locale: "zh_CN"`）自动适配。
+- **内置建政屏蔽范围**：内置的中国大陆建政屏蔽功能及其开关仅在 **简体中文（`zh-CN`）** 界面下显示并启用；切换到 English / 日本語 时会自动隐藏开关并恢复因建政隐藏的卡片（保留原设置，切回简体中文后恢复）。
 
 ---
 
@@ -139,7 +140,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 
 ```text
 .
-├── manifest.json                  # MV3 清单（v2.5.0）
+├── manifest.json                  # MV3 清单（v2.5.1）
 ├── _locales/{zh_CN,en,ja}/        # Chrome 扩展名称/描述多语言包
 ├── i18n.js                        # 共享三语运行库（XI18N，零 innerHTML）
 ├── background.js                  # 设置读写、正向喜好合并、翻译/Gemini 路由
@@ -160,7 +161,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 ├── tools/
 │   └── local-whisper-server.py    # 可选零依赖本机离线 Whisper 服务（127.0.0.1:8091）
 ├── tests/
-│   ├── unit-test.js               # 112 项自动化单元测试
+│   ├── unit-test.js               # 113 项自动化单元测试
 │   └── i18n-test.js               # 10 项国际化契约测试
 ├── icons/                         # 无边框四色折纸 + 谷歌蓝三角图标（SVG + 16/48/128 PNG）
 ├── build.ps1                      # 打包与资源完整性校验脚本
@@ -174,14 +175,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 ## 运行测试与本地打包
 
 ```powershell
-# 运行全部 112 项单元测试 + 10 项 i18n 测试
+# 运行全部 113 项单元测试 + 10 项 i18n 测试
 node tests/unit-test.js
 node tests/i18n-test.js
 
 # 启动可选的本机离线 Whisper 服务（监听 127.0.0.1:8091，免 Key）
 python tools/local-whisper-server.py
 
-# 打包发布 ZIP（输出 dist/YouTube-优化助手-v2.5.0.zip）
+# 打包发布 ZIP（输出 dist/YouTube-优化助手-v2.5.1.zip）
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 ```
 
@@ -211,6 +212,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 
 ## 近期更新日志（Changelog）
 
+- **`v2.5.1`**：建政内容隐藏及其开关改为仅在简体中文（`zh-CN`）界面下显示并启用；切换到 English / 日本語 时自动隐藏开关、停用过滤并恢复已因 `politics` 隐藏的卡片。
 - **`v2.5.0`**：新增简体中文 / English / 日本語三语 UI 实时切换（`i18n.js`、`_locales/{zh_CN,en,ja}/messages.json`、弹窗/设置页下拉选择器与悬浮小窗 `中 / EN / 日` 分段按钮），移除 `popup.js` / `options.js` 全部 `.innerHTML` 并新增 10 项 i18n 契约测试。
 - **`v2.4.5`**：新增 `mergePositivePreferences()` 与设置页「仅导入喜好偏好（忽略屏蔽/不喜欢）」按钮；定稿无边框四色折纸 + 谷歌蓝 `#1A73E8` 播放三角新图标。
 - **`v2.4.4`**：推荐流过滤精准度与防误伤调优；新增可选本地备份幂等无损合并恢复钩子。

@@ -1398,9 +1398,9 @@ function baseSettings(over) {
       Roast.onNavigate();
     });
 
-    check('manifest v2.5.1 包含 Google 翻译域权限并按序注入 page-translate.js', () => {
+    check('manifest v2.5.2 包含 Google 翻译域权限并按序注入 page-translate.js', () => {
       const mf = JSON.parse(fs.readFileSync(path.join(pluginDir, 'manifest.json'), 'utf8'));
-      assert.strictEqual(mf.version, '2.5.1');
+      assert.strictEqual(mf.version, '2.5.2');
       assert.ok(mf.host_permissions.includes('https://translate.googleapis.com/*'));
       assert.ok(mf.host_permissions.includes('https://clients5.google.com/*'));
       const js = mf.content_scripts[0].js;
@@ -1479,9 +1479,9 @@ function baseSettings(over) {
       Roast.applyConfig({ engine: 'auto', apiKey: '', localAsrEnabled: true });
     });
 
-    check('manifest v2.5.1 含 lrclib 与 127.0.0.1:8091 权限、autoLocalAsr 默认开启且核心脚本零违规', () => {
+    check('manifest v2.5.2 含 lrclib 与 127.0.0.1:8091 权限、autoLocalAsr 默认开启且核心脚本零违规', () => {
       const mf = JSON.parse(fs.readFileSync(path.join(pluginDir, 'manifest.json'), 'utf8'));
-      assert.strictEqual(mf.version, '2.5.1');
+      assert.strictEqual(mf.version, '2.5.2');
       assert.strictEqual(Bg.DEFAULT_SUBTITLE_SETTINGS.autoLocalAsr, true);
       assert.strictEqual(typeof Roast.maybeAutoStartLocalAsr, 'function');
       assert.ok(mf.host_permissions.includes('https://lrclib.net/*'));
@@ -1705,6 +1705,144 @@ function baseSettings(over) {
         assert.strictEqual(IL.isPoliticsEnabled(), true);
         IL.processCard(polCard.card);
         assert.strictEqual(polCard.card.getAttribute('data-ytopt-hidden'), 'politics');
+      });
+    }
+
+    // ---- 首页网格自动补位与新版 Shorts 货架清理 ----
+    {
+      const makeGridEl = (tag, opts = {}) => {
+        const classes = new Set(opts.classes || []);
+        const attrs = Object.assign({}, opts.attrs || {});
+        const el = {
+          tagName: tag.toUpperCase(),
+          children: opts.children || [],
+          parentElement: null,
+          style: Object.assign({}, opts.style || {}),
+          classList: {
+            add(c) { classes.add(c); },
+            remove(c) { classes.delete(c); },
+            contains(c) { return classes.has(c); }
+          },
+          getAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null; },
+          setAttribute(k, v) { attrs[k] = String(v); },
+          removeAttribute(k) { delete attrs[k]; },
+          hasAttribute(k) { return Object.prototype.hasOwnProperty.call(attrs, k); },
+          matches(sel) {
+            return sel.split(',').some(part => {
+              const s = part.trim();
+              if (s === 'ytd-rich-grid-renderer') return el.tagName === 'YTD-RICH-GRID-RENDERER';
+              if (s === 'ytd-rich-grid-row') return el.tagName === 'YTD-RICH-GRID-ROW';
+              if (s === '#contents' || s === '#contents.ytd-rich-grid-renderer') return el.getAttribute('id') === 'contents';
+              if (s === '[data-ytopt-hidden]') return el.hasAttribute('data-ytopt-hidden');
+              if (s === '[data-ytopt-order]') return el.hasAttribute('data-ytopt-order');
+              if (s === 'ytd-rich-section-renderer') return el.tagName === 'YTD-RICH-SECTION-RENDERER';
+              if (s === 'ytd-rich-shelf-renderer:not([is-shorts])') return el.tagName === 'YTD-RICH-SHELF-RENDERER' && !el.hasAttribute('is-shorts');
+              if (s === 'ytd-rich-item-renderer:not([data-ytopt-hidden])') return el.tagName === 'YTD-RICH-ITEM-RENDERER' && !el.hasAttribute('data-ytopt-hidden');
+              if (s === 'ytm-shorts-lockup-view-model' || s === 'ytm-shorts-lockup-view-model-v2') return el.tagName === s.toUpperCase();
+              if (s === 'a[href^="/shorts/"]') return el.tagName === 'A' && String(el.getAttribute('href') || '').startsWith('/shorts/');
+              return false;
+            });
+          },
+          querySelectorAll(sel) {
+            const out = [];
+            const walk = (n) => {
+              (n.children || []).forEach(ch => {
+                if (ch.matches && ch.matches(sel)) out.push(ch);
+                walk(ch);
+              });
+            };
+            walk(el);
+            return out;
+          },
+          querySelector(sel) {
+            if (sel === ':scope > #contents') {
+              return (el.children || []).find(ch => ch.getAttribute && ch.getAttribute('id') === 'contents') || null;
+            }
+            const found = el.querySelectorAll(sel);
+            return found.length ? found[0] : null;
+          },
+          closest(sel) {
+            let cur = el;
+            while (cur) {
+              if (cur.matches && cur.matches(sel)) return cur;
+              cur = cur.parentElement;
+            }
+            return null;
+          }
+        };
+        el.children.forEach(ch => { ch.parentElement = el; });
+        return el;
+      };
+
+      check('reflowHomeGrid 在存在 ytd-rich-grid-row 且有隐藏卡片时启用 .ytopt-grid-reflow，unhideAll 后清理', () => {
+        const c1 = makeGridEl('ytd-rich-item-renderer');
+        const c2 = makeGridEl('ytd-rich-item-renderer');
+        const rowInner = makeGridEl('div', { attrs: { id: 'contents' }, children: [c1, c2] });
+        const row = makeGridEl('ytd-rich-grid-row', { children: [rowInner] });
+        const contents = makeGridEl('div', { attrs: { id: 'contents' }, children: [row] });
+        const grid = makeGridEl('ytd-rich-grid-renderer', { attrs: { 'items-per-row': '3' }, children: [contents] });
+
+        const env = makeEnv({ enabled: true });
+        env.sandbox.document.querySelectorAll = (sel) => {
+          if (sel === 'ytd-rich-grid-renderer') return [grid];
+          if (sel === 'ytd-rich-grid-renderer.ytopt-grid-reflow') return grid.classList.contains('ytopt-grid-reflow') ? [grid] : [];
+          if (sel === '[data-ytopt-hidden]') return grid.querySelectorAll('[data-ytopt-hidden]');
+          if (sel === '[data-ytopt-order]') return grid.querySelectorAll('[data-ytopt-order]');
+          return [];
+        };
+        vm.runInContext(fs.readFileSync(path.join(pluginDir, 'content.js'), 'utf8'), env.sandbox);
+        const IL = env.sandbox.window.__ytoptInternals;
+        IL.hideCard(c2, 'manual');
+        IL.reflowHomeGrid();
+        assert.strictEqual(grid.classList.contains('ytopt-grid-reflow'), true);
+        IL.unhideAll();
+        assert.strictEqual(grid.classList.contains('ytopt-grid-reflow'), false);
+        assert.strictEqual(c2.getAttribute('data-ytopt-hidden'), null);
+      });
+
+      check('reflowHomeGrid 通过 CSS order 将分隔架后卡片前补填满残行，零 DOM 搬运', () => {
+        const cards = [1, 2, 3, 4, 5, 6, 7].map(i => makeGridEl('ytd-rich-item-renderer', { attrs: { id: 'c' + i } }));
+        const hiddenCard = makeGridEl('ytd-rich-item-renderer', { attrs: { id: 'ch' } });
+        const barrier = makeGridEl('ytd-rich-section-renderer', { attrs: { id: 'sec' } });
+        const children = [cards[0], cards[1], cards[2], cards[3], cards[4], hiddenCard, barrier, cards[5], cards[6]];
+        const contents = makeGridEl('div', { attrs: { id: 'contents' }, children });
+        const grid = makeGridEl('ytd-rich-grid-renderer', { attrs: { 'items-per-row': '3' }, children: [contents] });
+
+        const env = makeEnv({ enabled: true });
+        env.sandbox.document.querySelectorAll = (sel) => {
+          if (sel === 'ytd-rich-grid-renderer') return [grid];
+          if (sel === 'ytd-rich-grid-renderer.ytopt-grid-reflow') return grid.classList.contains('ytopt-grid-reflow') ? [grid] : [];
+          if (sel === '[data-ytopt-order]') return grid.querySelectorAll('[data-ytopt-order]');
+          return [];
+        };
+        vm.runInContext(fs.readFileSync(path.join(pluginDir, 'content.js'), 'utf8'), env.sandbox);
+        const IL = env.sandbox.window.__ytoptInternals;
+        IL.hideCard(hiddenCard, 'manual');
+        IL.reflowHomeGrid();
+
+        const orderOf = (el) => Number(el.style.order);
+        assert.ok(orderOf(cards[5]) > 0 && orderOf(barrier) > 0, '应设置 CSS order');
+        assert.ok(orderOf(cards[5]) < orderOf(barrier), '分隔架后的第 6 张卡片应被前补到分隔架之前');
+        assert.ok(orderOf(cards[6]) > orderOf(barrier), '第 7 张卡片应留在分隔架之后');
+        assert.strictEqual(contents.children.indexOf(cards[5]), 7, '不应搬运任何 DOM 节点');
+      });
+
+      check('processShorts 隐藏新版 grid-shelf-view-model Shorts 货架及其外层空 section', () => {
+        const shortLink = makeGridEl('a', { attrs: { href: '/shorts/abc123' } });
+        const shelf = makeGridEl('grid-shelf-view-model', { children: [shortLink] });
+        const sec = makeGridEl('ytd-rich-section-renderer', { children: [shelf] });
+
+        const env = makeEnv({ enabled: true, hideShorts: true });
+        env.sandbox.document.querySelectorAll = (sel) => {
+          if (sel === 'grid-shelf-view-model') return [shelf];
+          return [];
+        };
+        vm.runInContext(fs.readFileSync(path.join(pluginDir, 'content.js'), 'utf8'), env.sandbox);
+        const IL = env.sandbox.window.__ytoptInternals;
+        IL.setSettings({ enabled: true, hideShorts: true });
+        IL.processShorts();
+        assert.strictEqual(shelf.getAttribute('data-ytopt-hidden'), 'shorts');
+        assert.strictEqual(sec.getAttribute('data-ytopt-hidden'), 'shorts');
       });
     }
   }

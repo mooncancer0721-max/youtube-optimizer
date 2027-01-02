@@ -2,6 +2,15 @@
 
 > 版本号规则：小更新末尾 +1、中更新第二位 +1、大更新首位 +1，满十进位。
 
+## v2.5.2（小更新）
+
+### 修复
+
+- **修复 YouTube 首页隐藏卡片后右下角留空、后续视频无法顶上来的排版问题**（`content.js`、`content.css`）：
+  - 新增纯 CSS `display: contents` 行解包规则（`.ytopt-grid-reflow`）与无侵入 CSS `order` 补位重排（`reflowHomeGrid()`）：当存在被隐藏卡片时，自动跨越 `ytd-rich-grid-row` 行边界并从后续 `ytd-rich-section-renderer` 分隔架之后按列数前补卡片，**零 DOM 节点搬运**，避免干扰 Polymer / 无限滚动状态；
+  - 完善 `processShorts()`：兼容新版 `grid-shelf-view-model` Shorts 货架，若外层 `ytd-rich-section-renderer` 已无非 Shorts 内容则一并隐藏，避免残留隐形 100% 宽度断行条；
+  - 在 `processAll()`、手动「不感兴趣」点击（含右上角 `✕` 与原生菜单）以及 `unhideAll()` / 语言切换恢复隐藏卡片时自动同步重排；当隐藏后网格缩短且 `ytd-continuation-item-renderer` 接近视口时，节流触发一次 `scroll` 促使 YouTube 拉取更多视频。
+
 ## v2.5.1（小更新）
 
 ### 调整

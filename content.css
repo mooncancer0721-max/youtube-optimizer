@@ -3,6 +3,23 @@
 
 [data-ytopt-hidden] { display: none !important; }
 
+/* 隐藏卡片后消除 ytd-rich-grid-row 行边界导致的空位（仅存在被隐藏卡片且为行包裹网格时启用） */
+ytd-rich-grid-renderer.ytopt-grid-reflow > #contents.ytd-rich-grid-renderer {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+}
+ytd-rich-grid-renderer.ytopt-grid-reflow ytd-rich-grid-row,
+ytd-rich-grid-renderer.ytopt-grid-reflow ytd-rich-grid-row > #contents {
+  display: contents !important;
+}
+ytd-rich-grid-renderer.ytopt-grid-reflow ytd-rich-section-renderer,
+ytd-rich-grid-renderer.ytopt-grid-reflow ytd-continuation-item-renderer {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+}
+
 /* 喜欢的视频徽标 */
 .ytopt-badge {
   position: absolute;

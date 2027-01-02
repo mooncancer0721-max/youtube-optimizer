@@ -219,7 +219,185 @@
     return { title, channel, handle, channelId, href, vid, key: href };
   }
 
-  // ============ 隐藏 / 还原 ============
+  // ============ 隐藏 / 还原 / 网格自动补位 ============
+  let lastNudgeAt = 0;
+
+  function clearGridReflow() {
+    if (typeof document.querySelectorAll !== 'function') return;
+    document.querySelectorAll('ytd-rich-grid-renderer.ytopt-grid-reflow').forEach(grid => {
+      if (grid.classList && typeof grid.classList.remove === 'function') {
+        grid.classList.remove('ytopt-grid-reflow');
+      }
+    });
+    document.querySelectorAll('[data-ytopt-order]').forEach(el => {
+      if (el.style) el.style.order = '';
+      if (typeof el.removeAttribute === 'function') el.removeAttribute('data-ytopt-order');
+    });
+  }
+
+  function isElementHiddenForGrid(el) {
+    if (!el) return true;
+    if (el.getAttribute && el.getAttribute('data-ytopt-hidden')) return true;
+    if (el.hasAttribute && el.hasAttribute('hidden')) return true;
+    if (el.style && el.style.display === 'none') return true;
+    return false;
+  }
+
+  function detectGridColumns(grid) {
+    try {
+      if (typeof getComputedStyle === 'function') {
+        const raw = getComputedStyle(grid).getPropertyValue('--ytd-rich-grid-items-per-row');
+        const n = parseInt(String(raw || '').trim(), 10);
+        if (Number.isFinite(n) && n >= 1) return Math.min(8, n);
+      }
+    } catch (_e) { /* ignore */ }
+    try {
+      if (grid.getAttribute) {
+        const n = parseInt(String(grid.getAttribute('items-per-row') || '').trim(), 10);
+        if (Number.isFinite(n) && n >= 1) return Math.min(8, n);
+      }
+    } catch (_e) { /* ignore */ }
+    return 3;
+  }
+
+  function findGridContents(grid) {
+    if (!grid || typeof grid.querySelector !== 'function') return null;
+    let c = null;
+    try { c = grid.querySelector(':scope > #contents'); } catch (_e) { c = null; }
+    if (!c) {
+      try { c = grid.querySelector('#contents.ytd-rich-grid-renderer'); } catch (_e) { c = null; }
+    }
+    if (!c) {
+      try { c = grid.querySelector('#contents'); } catch (_e) { c = null; }
+    }
+    return c || null;
+  }
+
+  function collectGridStream(container, out) {
+    const kids = container && container.children ? Array.from(container.children) : [];
+    kids.forEach(el => {
+      if (isElementHiddenForGrid(el)) return;
+      const tag = String(el.tagName || '').toLowerCase();
+      if (tag === 'ytd-rich-grid-row') {
+        let inner = null;
+        if (typeof el.querySelector === 'function') {
+          try { inner = el.querySelector('#contents'); } catch (_e) { inner = null; }
+        }
+        collectGridStream(inner || el, out);
+        return;
+      }
+      if (tag === 'ytd-rich-item-renderer') {
+        out.push({ kind: 'card', el });
+      } else if (tag === 'ytd-rich-section-renderer') {
+        out.push({ kind: 'barrier', el });
+      } else if (tag === 'ytd-continuation-item-renderer') {
+        out.push({ kind: 'tail', el });
+      } else {
+        out.push({ kind: 'other', el });
+      }
+    });
+  }
+
+  function reflowHomeGrid() {
+    if (typeof document.querySelectorAll !== 'function') return;
+    const grids = document.querySelectorAll('ytd-rich-grid-renderer');
+    if (!grids || !grids.length) return;
+    grids.forEach(grid => {
+      const contents = findGridContents(grid);
+      if (!contents) return;
+
+      if (typeof grid.querySelectorAll === 'function') {
+        grid.querySelectorAll('[data-ytopt-order]').forEach(el => {
+          if (el.style) el.style.order = '';
+          if (typeof el.removeAttribute === 'function') el.removeAttribute('data-ytopt-order');
+        });
+      }
+
+      const hasHidden = !!(typeof grid.querySelector === 'function' && grid.querySelector('[data-ytopt-hidden]'));
+      const hasRows = !!(typeof contents.querySelector === 'function' && contents.querySelector('ytd-rich-grid-row'));
+      if (grid.classList) {
+        if (hasHidden && hasRows) {
+          if (typeof grid.classList.add === 'function') grid.classList.add('ytopt-grid-reflow');
+        } else {
+          if (typeof grid.classList.remove === 'function') grid.classList.remove('ytopt-grid-reflow');
+        }
+      }
+      if (!hasHidden) return;
+
+      const stream = [];
+      collectGridStream(contents, stream);
+      const cols = detectGridColumns(grid);
+      const hasBarrier = stream.some(x => x.kind === 'barrier');
+
+      if (cols > 1 && hasBarrier) {
+        const allCards = stream.filter(x => x.kind === 'card').map(x => x.el);
+        const tails = stream.filter(x => x.kind === 'tail').map(x => x.el);
+        const placed = new Set();
+        const ordered = [];
+        let cardsInRun = 0;
+
+        stream.forEach(item => {
+          if (item.kind === 'card') {
+            if (placed.has(item.el)) return;
+            ordered.push(item.el);
+            placed.add(item.el);
+            cardsInRun += 1;
+          } else if (item.kind === 'barrier') {
+            const rem = cardsInRun % cols;
+            if (rem !== 0) {
+              const need = cols - rem;
+              let pulled = 0;
+              for (let i = 0; i < allCards.length && pulled < need; i++) {
+                const candidate = allCards[i];
+                if (placed.has(candidate)) continue;
+                ordered.push(candidate);
+                placed.add(candidate);
+                pulled += 1;
+              }
+              cardsInRun += pulled;
+            }
+            ordered.push(item.el);
+            cardsInRun = 0;
+          } else if (item.kind === 'other') {
+            ordered.push(item.el);
+            cardsInRun = 0;
+          }
+        });
+
+        allCards.forEach(c => {
+          if (!placed.has(c)) {
+            ordered.push(c);
+            placed.add(c);
+          }
+        });
+        tails.forEach(t => ordered.push(t));
+
+        ordered.forEach((el, idx) => {
+          if (el && el.style) el.style.order = String(idx + 1);
+          if (el && typeof el.setAttribute === 'function') el.setAttribute('data-ytopt-order', '1');
+        });
+      }
+
+      // 隐藏缩减网格高度后，若续页哨兵接近视口，节流触发一次 scroll 让 YouTube 拉取更多视频
+      try {
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' &&
+            typeof grid.querySelector === 'function' && Date.now() - lastNudgeAt > 1500) {
+          const cont = grid.querySelector('ytd-continuation-item-renderer');
+          if (cont && !isElementHiddenForGrid(cont) && typeof cont.getBoundingClientRect === 'function') {
+            const rect = cont.getBoundingClientRect();
+            const vh = window.innerHeight || 900;
+            if (rect && rect.top <= vh + 400) {
+              lastNudgeAt = Date.now();
+              if (typeof Event === 'function') {
+                window.dispatchEvent(new Event('scroll'));
+              }
+            }
+          }
+        }
+      } catch (_e) { /* ignore */ }
+    });
+  }
+
   function hideCard(card, reason, detail) {
     if (!card || !card.style) return;
     card.setAttribute('data-ytopt-hidden', reason);
@@ -241,25 +419,50 @@
       c.removeAttribute('data-ytopt-hidden');
       c.removeAttribute('data-ytopt-detail');
     });
+    clearGridReflow();
   }
 
   // ============ Shorts 过滤 ============
+  function maybeHideEmptyShortsSection(el) {
+    if (!el || typeof el.closest !== 'function') return;
+    const sec = el.closest('ytd-rich-section-renderer');
+    if (!sec || (sec.getAttribute && sec.getAttribute('data-ytopt-hidden'))) return;
+    if (typeof sec.querySelector !== 'function') return;
+    const hasNonShortsShelf = !!sec.querySelector('ytd-rich-shelf-renderer:not([is-shorts])');
+    const hasVisibleVideoItem = !!sec.querySelector('ytd-rich-item-renderer:not([data-ytopt-hidden])');
+    if (!hasNonShortsShelf && !hasVisibleVideoItem) {
+      hideCard(sec, 'shorts', 'Shorts');
+    }
+  }
+
   function processShorts() {
     if (!settings || !settings.enabled || !settings.hideShorts || pausedUntilNav) return;
     if (!inFilterScope({ closest: () => null })) return;
     document.querySelectorAll(SHORTS_SELECTORS).forEach(el => {
+      const tag = String(el.tagName || '').toLowerCase();
+      if ((tag === 'ytd-reel-item-renderer' || tag === 'ytm-shorts-lockup-view-model' || tag === 'ytm-shorts-lockup-view-model-v2') &&
+          typeof el.closest === 'function') {
+        const hostItem = el.closest('ytd-rich-item-renderer');
+        if (hostItem && !(hostItem.getAttribute && hostItem.getAttribute('data-ytopt-hidden'))) {
+          hideCard(hostItem, 'shorts', 'Shorts');
+        }
+      }
       if (!el.getAttribute('data-ytopt-hidden')) {
         hideCard(el, 'shorts', 'Shorts');
       }
-      const tag = String(el.tagName || '').toLowerCase();
-      if (tag === 'ytd-rich-shelf-renderer' && typeof el.closest === 'function') {
-        const sec = el.closest('ytd-rich-section-renderer');
-        if (sec && !sec.getAttribute('data-ytopt-hidden') &&
-            typeof sec.querySelector === 'function' &&
-            !sec.querySelector('ytd-rich-shelf-renderer:not([is-shorts])')) {
-          hideCard(sec, 'shorts', 'Shorts');
-        }
+      if (tag === 'ytd-rich-shelf-renderer' || tag === 'ytd-reel-shelf-renderer') {
+        maybeHideEmptyShortsSection(el);
       }
+    });
+    // 兼容新版 Shorts 货架：grid-shelf-view-model 内含 Shorts 项
+    document.querySelectorAll('grid-shelf-view-model').forEach(el => {
+      if (typeof el.querySelector !== 'function') return;
+      const isShortsShelf = !!el.querySelector('ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, a[href^="/shorts/"]');
+      if (!isShortsShelf) return;
+      if (!(el.getAttribute && el.getAttribute('data-ytopt-hidden'))) {
+        hideCard(el, 'shorts', 'Shorts');
+      }
+      maybeHideEmptyShortsSection(el);
     });
   }
 
@@ -561,6 +764,7 @@
     if (typeof document.querySelectorAll === 'function') {
       document.querySelectorAll('[data-ytopt-hidden="politics"]').forEach(restore);
     }
+    reflowHomeGrid();
   }
 
   function processPoliticsShorts() {
@@ -837,6 +1041,7 @@
       processed.add(card);
       processCard(card, explorePlan);
     });
+    reflowHomeGrid();
   }
 
   // ============ 不感兴趣学习 ============
@@ -1474,6 +1679,7 @@
       dismissedKeys.add(info.key || info.title);
       const r = learnDislike(info);
       hideCard(card, 'manual');
+      reflowHomeGrid();
       showToast(_t('toast.disliked', { text: r ? r.text : '' }, '已记录不感兴趣：' + (r ? r.text : '')));
       updatePanel();
     });
@@ -2130,6 +2336,7 @@
     dismissedKeys.add(info.key || info.title);
     const r = learnDislike(info);
     hideCard(card, 'manual');
+    reflowHomeGrid();
     if (r) showToast(_t('toast.disliked', { text: r.text }, '已记录不感兴趣：' + r.text));
     else pushDiag('native-menu: learnDislike 返回空');
     updatePanel();
@@ -2396,7 +2603,7 @@
   window.__ytoptInternals = {
     getSettings: () => settings,
     setSettings: (s) => { settings = s; pushTermsCache = null; appealWordsCache = null; },
-    findCards, extractInfo, processCard, processAll, processShorts, hideCard, unhideAll,
+    findCards, extractInfo, processCard, processAll, processShorts, hideCard, unhideAll, reflowHomeGrid,
     matchTitleKeywords, matchChannels, matchSuppressedTopic, matchSuppressedChannel,
     matchPolitics, scorePolitics, isPoliticsEnabled, unhidePoliticsCards,
     favMatch, favWeightOf, learnDislike, undoAction, analyzeCommonWords,

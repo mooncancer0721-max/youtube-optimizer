@@ -6,7 +6,7 @@
 
 **本地优先 · 零账号侵入 · 推荐流净化 · WebGL 8K HDR · 免 Key 谷歌翻译与同步歌词 · 本机 Whisper / Gemini 烤肉**
 
-[![Release v2.5.1](https://img.shields.io/badge/Release-v2.5.1-1A73E8.svg?logo=github)](https://github.com/mooncancer0721-max/youtube-optimizer/releases/tag/v2.5.1)
+[![Release v2.5.2](https://img.shields.io/badge/Release-v2.5.2-1A73E8.svg?logo=github)](https://github.com/mooncancer0721-max/youtube-optimizer/releases/tag/v2.5.2)
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-EA4335.svg)](LICENSE)
 ![Chrome MV3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4.svg?logo=googlechrome&logoColor=white)
 ![Tech: WebGL2 + Whisper](https://img.shields.io/badge/Stack-WebGL2%20%7C%20M3%20UI-FBBC05.svg)
@@ -72,13 +72,13 @@ UI 采用与 **B站优化助手**、**B站8K HDR画质增强器** 统一的 **Go
 
 ### 方式一：下载开箱即用版本（推荐）
 
-1. 前往 **[GitHub Releases（v2.5.1）](https://github.com/mooncancer0721-max/youtube-optimizer/releases/tag/v2.5.1)** 下载压缩包（`YouTube-.-v2.5.1.zip`）。
+1. 前往 **[GitHub Releases（v2.5.2）](https://github.com/mooncancer0721-max/youtube-optimizer/releases/tag/v2.5.2)** 下载压缩包（`YouTube-.-v2.5.2.zip`）。
 2. 解压至任意固定文件夹（确保根目录直接包含 `manifest.json`）。
 3. 打开 Chrome 访问 `chrome://extensions/`，开启右上角 **「开发者模式」**。
 4. 点击 **「加载已解压的扩展程序」**，选择解压后的文件夹。
 5. 打开 YouTube 即可使用；**画质增强默认关闭**，可在弹窗、右下角悬浮小窗或设置页一键开启。
 
-> **提示**：GitHub Release 附件名会自动过滤中文字符显示为 `YouTube-.-v2.5.1.zip`，包内文件完整无损。
+> **提示**：GitHub Release 附件名会自动过滤中文字符显示为 `YouTube-.-v2.5.2.zip`，包内文件完整无损。
 
 ### 方式二：从源码克隆与本地打包
 
@@ -87,7 +87,7 @@ UI 采用与 **B站优化助手**、**B站8K HDR画质增强器** 统一的 **Go
 git clone https://github.com/mooncancer0721-max/youtube-optimizer.git
 cd youtube-optimizer
 
-# 2. 打包生成 dist/YouTube-优化助手-v2.5.1.zip
+# 2. 打包生成 dist/YouTube-优化助手-v2.5.2.zip
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 ```
 
@@ -139,7 +139,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 
 ```text
 .
-├── manifest.json                  # MV3 清单（v2.5.1）
+├── manifest.json                  # MV3 清单（v2.5.2）
 ├── _locales/{zh_CN,en,ja}/        # Chrome 扩展名称/描述多语言包
 ├── i18n.js                        # 共享三语运行库（XI18N，零 innerHTML）
 ├── background.js                  # 设置读写、正向喜好合并、翻译/Gemini 路由
@@ -181,7 +181,7 @@ node tests/i18n-test.js
 # 启动可选的本机离线 Whisper 服务（监听 127.0.0.1:8091，免 Key）
 python tools/local-whisper-server.py
 
-# 打包发布 ZIP（输出 dist/YouTube-优化助手-v2.5.1.zip）
+# 打包发布 ZIP（输出 dist/YouTube-优化助手-v2.5.2.zip）
 powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 ```
 
@@ -211,6 +211,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 
 ## 近期更新日志（Changelog）
 
+- **`v2.5.2`**：修复 YouTube 首页隐藏视频卡片后右下角留空、后续视频无法顶上来的排版问题（纯 CSS `display: contents` + `order` 无侵入自动补位，同时完善新版 Shorts 架容器清理与续页加载触发）。
 - **`v2.5.1`**：部分区域化过滤选项及其开关改为随界面语言自动显示/切换（保留原设置，切回简体中文后自动恢复）。
 - **`v2.5.0`**：新增简体中文 / English / 日本語三语 UI 实时切换（`i18n.js`、`_locales/{zh_CN,en,ja}/messages.json`、弹窗/设置页下拉选择器与悬浮小窗 `中 / EN / 日` 分段按钮），移除 `popup.js` / `options.js` 全部 `.innerHTML` 并新增 10 项 i18n 契约测试。
 - **`v2.4.5`**：新增 `mergePositivePreferences()` 与设置页「仅导入喜好偏好（忽略屏蔽/不喜欢）」按钮；定稿无边框四色折纸 + 谷歌蓝 `#1A73E8` 播放三角新图标。

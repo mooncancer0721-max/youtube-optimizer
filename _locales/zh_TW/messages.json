@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "YouTube 最佳化助手",
+    "description": "Extension display name"
+  },
+  "extDescription": {
+    "message": "YouTube 首頁/推薦流最佳化 + 本地畫質增強 + 免 Key 谷歌翻譯（標題/簡介/評論/自帶字幕）+ LRCLIB 免費同步歌詞 + 本機離線 Whisper 語音識別 + 可選 Gemini API 烤肉字幕。",
+    "description": "Extension description"
+  },
+  "actionTitle": {
+    "message": "YouTube 最佳化助手",
+    "description": "Toolbar button tooltip title"
+  }
+}

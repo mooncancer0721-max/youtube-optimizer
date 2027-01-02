@@ -1398,9 +1398,9 @@ function baseSettings(over) {
       Roast.onNavigate();
     });
 
-    check('manifest v2.5.2 包含 Google 翻译域权限并按序注入 page-translate.js', () => {
+    check('manifest v2.5.3 包含 Google 翻译域权限并按序注入 page-translate.js', () => {
       const mf = JSON.parse(fs.readFileSync(path.join(pluginDir, 'manifest.json'), 'utf8'));
-      assert.strictEqual(mf.version, '2.5.2');
+      assert.strictEqual(mf.version, '2.5.3');
       assert.ok(mf.host_permissions.includes('https://translate.googleapis.com/*'));
       assert.ok(mf.host_permissions.includes('https://clients5.google.com/*'));
       const js = mf.content_scripts[0].js;
@@ -1479,9 +1479,9 @@ function baseSettings(over) {
       Roast.applyConfig({ engine: 'auto', apiKey: '', localAsrEnabled: true });
     });
 
-    check('manifest v2.5.2 含 lrclib 与 127.0.0.1:8091 权限、autoLocalAsr 默认开启且核心脚本零违规', () => {
+    check('manifest v2.5.3 含 lrclib 与 127.0.0.1:8091 权限、autoLocalAsr 默认开启且核心脚本零违规', () => {
       const mf = JSON.parse(fs.readFileSync(path.join(pluginDir, 'manifest.json'), 'utf8'));
-      assert.strictEqual(mf.version, '2.5.2');
+      assert.strictEqual(mf.version, '2.5.3');
       assert.strictEqual(Bg.DEFAULT_SUBTITLE_SETTINGS.autoLocalAsr, true);
       assert.strictEqual(typeof Roast.maybeAutoStartLocalAsr, 'function');
       assert.ok(mf.host_permissions.includes('https://lrclib.net/*'));
@@ -1679,8 +1679,9 @@ function baseSettings(over) {
       const polCard = makeCard({ title: '深度解析：中国时政与中南海权斗', channel: '某博主' });
       const kwCard = makeCard({ title: '剧透预警：最终话剧情分析', channel: '某动漫频道' });
       const polCardJa = makeCard({ title: '【国際政治】台湾有事と中国共産党の行方', channel: 'ニュース解説' });
+      const polCardTw = makeCard({ title: '中共黨魁中南海權鬥最新內幕分析', channel: '時政評論' });
 
-      check('建政隐藏仅在 zh-CN 界面启用，切换 en/ja 立即恢复建政卡片且保留其他屏蔽', () => {
+      check('建政隐藏仅在 zh-CN 界面启用，切换 zh-TW/en/ja 立即恢复建政卡片且保留其他屏蔽', () => {
         assert.strictEqual(X.getLang(), 'zh-CN');
         assert.strictEqual(IL.isPoliticsEnabled(), true);
         IL.processCard(polCard.card);
@@ -1688,11 +1689,16 @@ function baseSettings(over) {
         assert.strictEqual(polCard.card.getAttribute('data-ytopt-hidden'), 'politics');
         assert.strictEqual(kwCard.card.getAttribute('data-ytopt-hidden'), 'keyword');
 
-        X.setLang('en');
+        X.setLang('zh-TW');
         assert.strictEqual(IL.isPoliticsEnabled(), false);
         assert.strictEqual(polCard.card.getAttribute('data-ytopt-hidden'), null);
         assert.strictEqual(polCard.card.style.display, '');
         assert.strictEqual(kwCard.card.getAttribute('data-ytopt-hidden'), 'keyword');
+        IL.processCard(polCardTw.card);
+        assert.strictEqual(polCardTw.card.getAttribute('data-ytopt-hidden'), null);
+
+        X.setLang('en');
+        assert.strictEqual(IL.isPoliticsEnabled(), false);
         IL.processCard(polCard.card);
         assert.strictEqual(polCard.card.getAttribute('data-ytopt-hidden'), null);
 

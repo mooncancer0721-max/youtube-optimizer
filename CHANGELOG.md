@@ -2,6 +2,15 @@
 
 > 版本号规则：小更新末尾 +1、中更新第二位 +1、大更新首位 +1，满十进位。
 
+## v2.5.3（小更新）
+
+### 新功能
+
+- **新增繁體中文（`zh-TW`）界面语言支持**（`i18n.js`、`_locales/zh_TW/messages.json`、`content.css`、`tests/i18n-test.js`）：
+  - `i18n.js` 升级为四语实时切换（`zh-CN` / `zh-TW` / `en` / `ja`），内置完整 `zh-TW` 词典（OpenCC `s2twp` 转换 + 台湾常用 UI 术语润色，零 `.innerHTML`），`detectBrowserLang()` 自动将 `zh-TW` / `zh-HK` / `zh-MO` / `zh-Hant` 识别为 `zh-TW`；
+  - 新增 `_locales/zh_TW/messages.json` 并与其余语言键集合严格对齐；弹窗/设置页下拉选择器新增「繁體中文」，悬浮小窗语言胶囊升级为 `简 / 繁 / EN / 日`；
+  - 区域化过滤选项保持仅在简体中文（`zh-CN`）界面下显示与启用，切换到繁體中文（`zh-TW`）同样自动隐藏开关、停用规则并恢复对应卡片（保留原设置，切回简体中文后自动生效）。
+
 ## v2.5.2（小更新）
 
 ### 修复

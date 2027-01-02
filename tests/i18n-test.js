@@ -82,30 +82,34 @@ function loadFreshI18n(opts) {
 
   // 1. Exports contract
   await check('1. Exports LANGS, DICTS, t, resolveLang, getLang, setLang, init, onChange, applyDom', () => {
-    assert.deepStrictEqual(I18N.LANGS, ['zh-CN', 'en', 'ja']);
-    assert.deepStrictEqual(I18N.SETTING_VALUES, ['auto', 'zh-CN', 'en', 'ja']);
+    assert.deepStrictEqual(I18N.LANGS, ['zh-CN', 'zh-TW', 'en', 'ja']);
+    assert.deepStrictEqual(I18N.SETTING_VALUES, ['auto', 'zh-CN', 'zh-TW', 'en', 'ja']);
     assert.strictEqual(I18N.STORAGE_KEY, 'uiLang');
     for (const fn of ['t', 'resolveLang', 'getLang', 'setLang', 'init', 'onChange', 'applyDom', 'detectBrowserLang', 'getSetting', 'syncLangSelect', 'bindLangSelect', 'buildLangPills']) {
       assert.strictEqual(typeof I18N[fn], 'function', 'Missing export: ' + fn);
     }
-    assert.ok(I18N.DICTS && I18N.DICTS['zh-CN'] && I18N.DICTS.en && I18N.DICTS.ja);
+    assert.ok(I18N.DICTS && I18N.DICTS['zh-CN'] && I18N.DICTS['zh-TW'] && I18N.DICTS.en && I18N.DICTS.ja);
   });
 
   // 2. Exact key parity & zero empty/whitespace-only strings
-  await check('2. Exact key parity across zh-CN/en/ja with zero empty/whitespace-only values', () => {
+  await check('2. Exact key parity across zh-CN/zh-TW/en/ja with zero empty/whitespace-only values', () => {
     const zhKeys = Object.keys(I18N.DICTS['zh-CN']).sort();
+    const twKeys = Object.keys(I18N.DICTS['zh-TW']).sort();
     const enKeys = Object.keys(I18N.DICTS.en).sort();
     const jaKeys = Object.keys(I18N.DICTS.ja).sort();
     const zhSet = new Set(zhKeys);
+    const twSet = new Set(twKeys);
     const enSet = new Set(enKeys);
     const jaSet = new Set(jaKeys);
 
+    const missingInTw = zhKeys.filter(k => !twSet.has(k));
     const missingInEn = zhKeys.filter(k => !enSet.has(k));
     const missingInJa = zhKeys.filter(k => !jaSet.has(k));
+    const extraInTw = twKeys.filter(k => !zhSet.has(k));
     const extraInEn = enKeys.filter(k => !zhSet.has(k));
     const extraInJa = jaKeys.filter(k => !zhSet.has(k));
-    assert.deepStrictEqual({ missingInEn, missingInJa, extraInEn, extraInJa }, {
-      missingInEn: [], missingInJa: [], extraInEn: [], extraInJa: []
+    assert.deepStrictEqual({ missingInTw, missingInEn, missingInJa, extraInTw, extraInEn, extraInJa }, {
+      missingInTw: [], missingInEn: [], missingInJa: [], extraInTw: [], extraInEn: [], extraInJa: []
     });
 
     for (const lang of I18N.LANGS) {
@@ -116,15 +120,16 @@ function loadFreshI18n(opts) {
     }
   });
 
-  // 3. Identical placeholder sets across all 3 langs
-  await check('3. Identical {placeholder} sets across all 3 languages', () => {
+  // 3. Identical placeholder sets across all 4 langs
+  await check('3. Identical {placeholder} sets across all 4 languages', () => {
     const mismatches = [];
     for (const key of Object.keys(I18N.DICTS['zh-CN'])) {
       const pZh = placeholdersOf(I18N.DICTS['zh-CN'][key]);
+      const pTw = placeholdersOf(I18N.DICTS['zh-TW'][key]);
       const pEn = placeholdersOf(I18N.DICTS.en[key]);
       const pJa = placeholdersOf(I18N.DICTS.ja[key]);
-      if (JSON.stringify(pZh) !== JSON.stringify(pEn) || JSON.stringify(pZh) !== JSON.stringify(pJa)) {
-        mismatches.push({ key, pZh, pEn, pJa });
+      if (JSON.stringify(pZh) !== JSON.stringify(pTw) || JSON.stringify(pZh) !== JSON.stringify(pEn) || JSON.stringify(pZh) !== JSON.stringify(pJa)) {
+        mismatches.push({ key, pZh, pTw, pEn, pJa });
       }
     }
     assert.deepStrictEqual(mismatches, []);
@@ -157,9 +162,12 @@ function loadFreshI18n(opts) {
   });
 
   // 5. resolveLang() mapping
-  await check('5. resolveLang() maps zh-CN, zh-TW, ja-JP, en-US, fr-FR, and headless empty -> zh-CN', () => {
+  await check('5. resolveLang() maps zh-CN/zh-SG -> zh-CN, zh-TW/zh-HK/zh-Hant -> zh-TW, ja-JP, en-US, fr-FR, and empty -> zh-CN', () => {
     assert.strictEqual(loadFreshI18n({ navigator: { language: 'zh-CN' }, chrome: null }).api.resolveLang('auto'), 'zh-CN');
-    assert.strictEqual(loadFreshI18n({ navigator: { language: 'zh-TW' }, chrome: null }).api.resolveLang('auto'), 'zh-CN');
+    assert.strictEqual(loadFreshI18n({ navigator: { language: 'zh-SG' }, chrome: null }).api.resolveLang('auto'), 'zh-CN');
+    assert.strictEqual(loadFreshI18n({ navigator: { language: 'zh-TW' }, chrome: null }).api.resolveLang('auto'), 'zh-TW');
+    assert.strictEqual(loadFreshI18n({ navigator: { language: 'zh-HK' }, chrome: null }).api.resolveLang('auto'), 'zh-TW');
+    assert.strictEqual(loadFreshI18n({ navigator: { language: 'zh-Hant' }, chrome: null }).api.resolveLang('auto'), 'zh-TW');
     assert.strictEqual(loadFreshI18n({ navigator: { language: 'ja-JP' }, chrome: null }).api.resolveLang('auto'), 'ja');
     assert.strictEqual(loadFreshI18n({ navigator: { language: 'en-US' }, chrome: null }).api.resolveLang('auto'), 'en');
     assert.strictEqual(loadFreshI18n({ navigator: { language: 'fr-FR' }, chrome: null }).api.resolveLang('auto'), 'en');
@@ -202,8 +210,8 @@ function loadFreshI18n(opts) {
     assert.deepStrictEqual(missing, []);
   });
 
-  // 8. _locales/{zh_CN,en,ja}/messages.json exist, valid JSON, identical non-empty keys, cover __MSG_*__
-  await check('8. _locales/{zh_CN,en,ja}/messages.json valid, parity, and cover manifest __MSG_*__', () => {
+  // 8. _locales/{zh_CN,zh_TW,en,ja}/messages.json exist, valid JSON, identical non-empty keys, cover __MSG_*__
+  await check('8. _locales/{zh_CN,zh_TW,en,ja}/messages.json valid, parity, and cover manifest __MSG_*__', () => {
     const manifestRaw = fs.readFileSync(path.join(repoDir, 'manifest.json'), 'utf8');
     const msgRefs = new Set();
     const msgRe = /__MSG_([A-Za-z0-9_@]+)__/g;
@@ -211,7 +219,7 @@ function loadFreshI18n(opts) {
     while ((m = msgRe.exec(manifestRaw))) msgRefs.add(m[1]);
     assert.ok(msgRefs.size >= 3, 'Expected __MSG_*__ placeholders in manifest.json');
 
-    const locales = ['zh_CN', 'en', 'ja'];
+    const locales = ['zh_CN', 'zh_TW', 'en', 'ja'];
     const keySets = {};
     for (const loc of locales) {
       const p = path.join(repoDir, '_locales', loc, 'messages.json');
@@ -227,6 +235,7 @@ function loadFreshI18n(opts) {
         assert.ok(Object.prototype.hasOwnProperty.call(data, ref), `${loc} missing ${ref}`);
       }
     }
+    assert.deepStrictEqual(keySets.zh_CN, keySets.zh_TW);
     assert.deepStrictEqual(keySets.zh_CN, keySets.en);
     assert.deepStrictEqual(keySets.zh_CN, keySets.ja);
   });

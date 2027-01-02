@@ -17,7 +17,18 @@ if (-not (Test-Path $manifestPath)) { throw "找不到 manifest.json：$manifest
 
 $manifest = Get-Content $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $version = $manifest.version
-$slug = ($manifest.name -replace '[\\/:*?"<>|\s]', '-')
+$displayName = $manifest.name
+if ($displayName -match '^__MSG_(.+)__$' -and $manifest.default_locale) {
+  $msgKey = $Matches[1]
+  $msgPath = Join-Path (Join-Path (Join-Path $root "_locales") $manifest.default_locale) "messages.json"
+  if (Test-Path $msgPath) {
+    $msgs = Get-Content $msgPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($msgs.$msgKey -and $msgs.$msgKey.message) {
+      $displayName = $msgs.$msgKey.message
+    }
+  }
+}
+$slug = ($displayName -replace '[\\/:*?"<>|\s]', '-')
 
 if (-not [System.IO.Path]::IsPathRooted($OutDir)) { $OutDir = Join-Path $root $OutDir }
 if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
@@ -55,6 +66,11 @@ if (Test-Path $weightsDir) {
   } | Select-Object -ExpandProperty FullName
 }
 
+$localesDir = Join-Path $root "_locales"
+if (Test-Path $localesDir) {
+  $files += Get-ChildItem -Path $localesDir -Recurse -File -Filter "*.json" | Select-Object -ExpandProperty FullName
+}
+
 $files = $files | Sort-Object -Unique
 
 $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
@@ -87,6 +103,10 @@ try {
   }
   foreach ($war in $zipped.web_accessible_resources) {
     if ($war.resources) { $declared += $war.resources }
+  }
+
+  if ($zipped.default_locale) {
+    $declared += "_locales/$($zipped.default_locale)/messages.json"
   }
 
   $missing = @()

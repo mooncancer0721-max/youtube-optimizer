@@ -101,7 +101,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 - **完整设置页**：在顶栏右侧 `#ui-lang` 下拉框切换。
 - **YouTube 页内悬浮小窗**：点击 `中 / EN / 日` 分段按钮即时切换。
 - **浏览器扩展商店/管理页名称与描述**：通过 `_locales/{zh_CN,en,ja}/messages.json`（`default_locale: "zh_CN"`）自动适配。
-- **内置建政屏蔽范围**：内置的中国大陆建政屏蔽功能及其开关仅在 **简体中文（`zh-CN`）** 界面下显示并启用；切换到 English / 日本語 时会自动隐藏开关并恢复因建政隐藏的卡片（保留原设置，切回简体中文后恢复）。
 
 ---
 
@@ -212,7 +211,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
 
 ## 近期更新日志（Changelog）
 
-- **`v2.5.1`**：建政内容隐藏及其开关改为仅在简体中文（`zh-CN`）界面下显示并启用；切换到 English / 日本語 时自动隐藏开关、停用过滤并恢复已因 `politics` 隐藏的卡片。
+- **`v2.5.1`**：部分区域化过滤选项及其开关改为随界面语言自动显示/切换（保留原设置，切回简体中文后自动恢复）。
 - **`v2.5.0`**：新增简体中文 / English / 日本語三语 UI 实时切换（`i18n.js`、`_locales/{zh_CN,en,ja}/messages.json`、弹窗/设置页下拉选择器与悬浮小窗 `中 / EN / 日` 分段按钮），移除 `popup.js` / `options.js` 全部 `.innerHTML` 并新增 10 项 i18n 契约测试。
 - **`v2.4.5`**：新增 `mergePositivePreferences()` 与设置页「仅导入喜好偏好（忽略屏蔽/不喜欢）」按钮；定稿无边框四色折纸 + 谷歌蓝 `#1A73E8` 播放三角新图标。
 - **`v2.4.4`**：推荐流过滤精准度与防误伤调优；新增可选本地备份幂等无损合并恢复钩子。
